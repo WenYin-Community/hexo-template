@@ -237,6 +237,24 @@ V4 上线后，又回头把评估报告逐条核对了一遍。这一步很容�
 
 另外两个工程细节：`Release` 在 `freebsd/arm` 构建失败而本地 host 构建通过——代码无条件引用了只在部分平台编译的符号，跨平台项目要有交叉编译门禁（build tag 拆文件 + fallback）；tag 已经推上去、工作流还在跑的时候不能移动 tag，只有「失败且没生成任何资产」才允许删了重建。
 
+## 十四、完整性审计：安全骨架落地 ≠ 验收通过
+
+上一轮把墓碑绕过那批 P0 修完之后，做了一次只读完整性审计（对照真实库副本：Schema v4、131 条、revision 4294）。结论是：**安全骨架大部分落地，但完整验收不通过**。审计的意义就在这里——全绿测试证明不了「契约闭环」。
+
+揪出来的四类问题：
+
+1. **blocked 的遗忘意图还能被 Replay 删掉**：`ReplayForget` 遍历全部 intent、不排除 `blocked`、也不复核 `expected_revision`，Web 端一点就执行。修复是只执行 eligible，清单升级为 v2（逐目标保存域与 revision），旧清单只凭 HMAC digest 当 legacy 证据，blocked 必须重新预览并走 `requeue-job`；
+2. **群聊 realm 越权**：显式请求 `fictional` 能拿到 public fictional 条目——根因是只在单层做 realm 过滤。改成 Service 与 SQL 两层取交集，**工具传入的 realm 不允许扩大群聊权限**；
+3. **竞态是真竞态**：`TestAssemblerLazyInitRace` 在 `initAssemblerOnce` 与 `Assemble` 之间是无锁外层读、锁内写、锁外使用，上一版发布说明却写着 race 通过。修实现 + 重复 race 门禁锁死；
+4. **恢复门禁不是真前置门禁**：旧实现异步启动清理 worker，只租 `pending/running`，cancelled 任务永远没人处理。新实现加 `RecoveryStatus` 全量预检 + fail-closed——恢复没验完，普通聊天先降级为「无长期记忆」。
+
+还有两个工程边界：
+
+- **历史 cancelled 任务无法复活**：`Replay` 用 `INSERT OR IGNORE`，同 ID 的 cancelled 行永远插不回去。改成 successor 任务模型：旧任务留审计、新任务带新请求和预览执行；
+- **预检不能关闭共享 Store**：`runRecoveryPreflight` 拿到进程级缓存的 Store 后 `defer store.Close()`，CLI 新进程显示 `ready: true`、gateway 的连接却被关掉，重启又重复关闭。预检只读、不拥有生命周期——加一条 `TestRecoveryPreflightKeepsSharedStoreOpen` 锁死。
+
+最后是用户体验层的一个教训：**fail-closed 的粒度太粗，用户会觉得「为什么不能无缝迁移」**。默认域缺一行 + 2 条历史 cancelled，就把全部长期记忆关掉。v0.7.26 改成一次性升级向导（`/memory → 数据库修复`）：备份、补默认域、结案 legacy 任务、明确 `restart_required`，参考库副本演练后 `ready=true`。但域级 degraded 仍未实现，这是下一轮的事。
+
 ## 总结
 
 做 agent 的长期记忆，容易把注意力放在"怎么存"，但真正决定成败的是三件事：
