@@ -1,15 +1,15 @@
 ---
-title: 国产大模型官方 API vs OpenRouter 价格对比（2026-11-26）
-date: 2026-11-26
+title: 国产大模型官方 API vs OpenRouter 价格对比（2026-11-30）
+date: 2026-11-30
 ---
 
-> DeepSeek / 智谱 / Kimi / 小米 / MiniMax 官方价与 OpenRouter 各渠道最低价对照。数据抓取日 **2026-11-26**。
+> DeepSeek / 智谱 / Kimi / 小米 / MiniMax 官方价与 OpenRouter 各渠道最低价对照。数据抓取日 **2026-11-30**。
 
 [← 返回「模型情报」合集](/model-intel/)
 
 ---
 
-> 数据抓取日：**2026-11-26**。折算汇率：**1 USD = 6.7096 CNY**（中国外汇交易中心 2026-11-26 09:15 中间价；第三方 6.6757 / 6.6782，偏差 0.47%）。
+> 数据抓取日：**2026-11-30**。折算汇率：**1 USD = 6.7096 CNY**（中国外汇交易中心 2026-11-30 09:15 中间价；第三方 6.6757 / 6.6782，偏差 0.47%）。
 > 口径：官方价按**厂商官网人民币定价**（每百万 tokens）；OpenRouter 按 **endpoints API 实测美元价 × 折算汇率**。**OpenRouter 的 `pricing` 是每 token 美元价，本文已 ×1e6 换算为每百万 token**；缓存字段为 `input_cache_read`。
 > ⚠️ **`pricing.discount` 必读**：`0.895` 表示 **−89.5%，且 `prompt`/`completion`/`input_cache_read` 已是折后实付价**；**原价 = 折后价 ÷ (1 − discount)**；**负值 = 溢价**。
 > ⚠️ **渠道价按量化精度分档**（`tag` 含 `fp4` / `fp8` / `int4` / `flex`），**不同精度不可直接当同一商品比价**；官方直供渠道通常为 `fp8` 或原生权重。
@@ -19,7 +19,7 @@ date: 2026-11-26
 
 ## 一、官方 API 定价总览
 
-### DeepSeek（官方：api-docs.deepseek.com，2026-11-26 实测）
+### DeepSeek（官方：api-docs.deepseek.com，2026-11-30 实测）
 
 | 模型 | 输入（缓存未命中） | 输入（缓存命中） | 输出 | 上下文 / 输出 | 备注 |
 |---|---:|---:|---:|---|---|
@@ -30,7 +30,7 @@ date: 2026-11-26
 > Search / Fetch API 各 **¥5 / 1,000 次**；文件解析 / OCR **¥1.5 / 1,000 页**；TTS **¥3 / 万字符**（限时 5 折 ¥1.5）；ASR **¥0.78 / 小时**（限时 ¥0.39）。
 > 旧模型名 `deepseek-v4-flash`、`deepseek-v4-flash-vision-exp` **仍可调用但已下线**，请求由 V4.1 Flash 承接并按 Flash 计费。
 
-### 智谱 GLM（官方：docs.bigmodel.cn/cn/guide/start/pricing，2026-11-26 实测）
+### 智谱 GLM（官方：docs.bigmodel.cn/cn/guide/start/pricing，2026-11-30 实测）
 
 | 模型 | 上下文 | 输入 | 输出 | 缓存命中 | 缓存存储 |
 |---|---:|---:|---:|---:|---|
@@ -40,7 +40,7 @@ date: 2026-11-26
 
 > **GLM-5.4 已上线文档但无 API 价**：官方标注「GLM-5.4 已向 GLM Coding Plan 全量用户开放。模型 API 将在完成安全评估后开放」；1M 上下文 / 128K 输出，**未进入 Go / Zen / CommandCode / OpenRouter 目录**。
 
-### Kimi（官方：platform.kimi.com/docs/pricing/chat，2026-11-26 实测）
+### Kimi（官方：platform.kimi.com/docs/pricing/chat，2026-11-30 实测）
 
 | 模型 | 上下文 | 输入 | 输出 | 缓存命中 | 缓存写 5min / 1h |
 |---|---:|---:|---:|---:|---|
@@ -54,7 +54,7 @@ date: 2026-11-26
 > **K2 系列下线计划**：Kimi 官方明示 **K2 系列自 2026-10-31 起停止向新注册用户开放，计划 2026 年 12 月底下线全部 K2 模型**。
 > **Batch API**：`kimi-k3.1-pro` 与 `kimi-k3` 支持批量推理，**各项费用为标准价的 60%**。
 
-### 小米 MiMo（官方：mimo.mi.com，2026-11-26 实测）
+### 小米 MiMo（官方：mimo.mi.com，2026-11-30 实测）
 
 | 模型 | 缓存命中 | 输入（未命中） | 输出 | 备注 |
 |---|---:|---:|---:|---|
@@ -65,7 +65,7 @@ date: 2026-11-26
 
 > 页面顶部仍明示 **MiMo-V2.5-Pro / MiMo-V2.5 已于 2026-10-21 10:00（UTC+8）下线**，原模型名失效。
 
-### MiniMax（官方：platform.minimaxi.com/document/price，2026-11-26 实测）
+### MiniMax（官方：platform.minimaxi.com/document/price，2026-11-30 实测）
 
 | 模型 | 输入 | 输出 | 缓存读取 | 备注 |
 |---|---:|---:|---:|---|
@@ -89,20 +89,20 @@ date: 2026-11-26
 
 ## 二、OpenRouter 各 provider 价格（美元 / 百万 tokens）
 
-> 2026-11-26 endpoints API 实测。**渠道数与最低位逐日变化，不可跨日沿用**。表中「最低输入 / 最低输出 / 最低缓存」为各渠道独立取最低，**可能来自不同 provider**。
+> 2026-11-30 endpoints API 实测。**渠道数与最低位逐日变化，不可跨日沿用**。表中「最低输入 / 最低输出 / 最低缓存」为各渠道独立取最低，**可能来自不同 provider**。
 
 | 模型 | 渠道数 | 最低输入 | 最低输出 | 最低缓存读 |
 | :--- | :--: | :--- | :--- | :--- |
-| **deepseek/deepseek-v4.1-flash** | **39** | **$0.051**（Wafer） | **$0.336**（DeepInfra，disc 0.30） | **$0.002**（CoreWeave） |
-| **deepseek/deepseek-v4-pro** | 12 | $0.888（Relace） | $1.508（Relace） | $0.075（StreamLake，disc 0.484） |
-| **z-ai/glm-5.3** | **49** | **$0.0699**（Wafer） | $1.40（Wafer） | $0.0689（Wafer） |
-| **z-ai/glm-5.3-flash** | 42 | **$0.0356**（Relace） | **$0.0815**（Relace） | $0.0075（Pareto） |
+| **deepseek/deepseek-v4.1-flash** | **37** | **$0.051**（Wafer） | **$0.336**（DeepInfra，disc 0.30） | **$0.002**（CoreWeave） |
+| **deepseek/deepseek-v4-pro** | 12 | $0.888（Relace） | $1.5069（Relace） | $0.075（StreamLake，disc 0.484） |
+| **z-ai/glm-5.3** | **50** | **$0.0698**（Wafer） | $1.32（Wafer） | $0.0689（Wafer） |
+| **z-ai/glm-5.3-flash** | 41 | **$0.0356**（Relace） | **$0.0815**（Relace） | $0.0075（Pareto） |
 | **z-ai/glm-5.3-flashx** | 1 | $0.37（Z.AI） | $1.25 | $0.075 |
-| **moonshotai/kimi-k3** | 28 | **$0.153**（Wafer） | **$9.00**（KT） | $0.10（KT） |
-| **moonshotai/kimi-k3.1-pro** | **32** | **$0.2403**（Relace） | **$6.20**（Decart，disc 0.38） | $0.124（Decart） |
+| **moonshotai/kimi-k3** | 28 | **$0.1453**（Wafer） | **$9.00**（KT） | $0.10（KT） |
+| **moonshotai/kimi-k3.1-pro** | **33** | **$0.2403**（Relace） | **$6.20**（Decart，disc 0.38） | $0.124（Decart） |
 | **moonshotai/kimi-k2.7-code** | 7 | **$0.60**（CoreWeave） | **$3.00**（CoreWeave） | $0.12（CoreWeave） |
 | **minimax/minimax-m3.1-flash** | 11 | **$0.075**（Inferact） | **$0.30**（Inferact） | $0.0075 |
-| **minimax/minimax-m3** | 7 | **$0.224**（DeepInfra） | **$0.88**（DeepInfra） | $0.0448 |
+| **minimax/minimax-m3** | 6 | **$0.224**（DeepInfra） | **$0.88**（DeepInfra） | $0.0448 |
 | **xiaomi/mimo-v2.6-flash** | 8 | **$0.10**（Darkbloom） | **$0.28**（Darkbloom） | $0.0028 |
 | **xiaomi/mimo-v2.6-pro** | 3 | **$0.387**（DeepInfra，disc 0.10） | **$0.783** | $0.00324 |
 | **qwen/qwen3.8-max** | 2 | $2.00（Alibaba） | $6.00 | $0.25 |
@@ -111,10 +111,11 @@ date: 2026-11-26
 | **qwen/qwen4-max** | 1 | **$1.425**（Alibaba，disc 0.05） | **$4.275** | $0.07125 |
 | **tencent/hy3** | 1 | $0.132（Tencent） | $0.528 | $0.033 |
 | **tencent/hy4** | 3 | **$0.417**（Tencent，disc 0.50） | **$1.2505** | $0.021 |
-| **tencent/hy4-preview** | 4 | $0.834（DeepInfra） | $2.501 | $0.042 |
+| **tencent/hy4-preview** | 3 | $0.834（DeepInfra） | $2.501 | $0.042 |
 | **stepfun/step-5-preview** | 2 | $1.00（Featherless / StepFun） | $2.70 | $0.10 |
 
-> **OpenRouter 目录规模（2026-11-26）**：**474 款** = 11 款 `:free` + 96 款 `:batch` + 19 款 `~` 别名 + 其余标准端点。
+> **OpenRouter 目录规模（2026-11-30）**：**472 款** = 10 款 `:free` + 95 款 `:batch` + 19 款 `~` 别名 + 其余标准端点。
+> **本期新收录**：`inclusionai/lingsante-3.1-air-vl`（131K、$0.06/$0.18、缓存 $0.012，1 家渠道），属蚂蚁 inclusionAI 的 LingSante 系列；官方人民币价未获取。
 > ⚠️ **`~` 前缀别名行不返回 endpoints**，只能取目录价；**已下架模型 endpoints 返回空数组 `[]`**（如 `meituan/longcat-2.5`）。
 
 ---
@@ -138,7 +139,7 @@ date: 2026-11-26
 | 项 | 官方 | 渠道最低 | 差额 |
 |---|---:|---:|---:|
 | 输入 | ¥4.50 | ¥5.958（Relace $0.888） | **+32.4%** |
-| 输出 | ¥13.50 | **¥10.118**（Relace $1.508） | **-25.1%** |
+| 输出 | ¥13.50 | **¥10.108**（Relace $1.5069） | **-25.1%** |
 | 缓存读 | ¥0.15 | **¥0.502**（StreamLake $0.0748，disc 0.484） | **+234.8%** |
 
 → **输入与缓存均贵于官方，仅输出便宜 25%**。**缓存密集型 / 长上下文场景必须走官方直连**；纯输出密集且缓存命中率极低的场景才考虑渠道。
@@ -147,20 +148,20 @@ date: 2026-11-26
 
 | 模型 | 项 | 官方 | 渠道最低 | 差额 |
 |---|---|---:|---:|---:|
-| **GLM-5.3** | 输入 | ¥8.00 | **¥0.469**（$0.0699） | **-94.1%** |
-| | 输出 | ¥28.00 | **¥9.393**（$1.40） | **-66.5%** |
+| **GLM-5.3** | 输入 | ¥8.00 | **¥0.468**（$0.0698） | **-94.1%** |
+| | 输出 | ¥28.00 | **¥8.855**（$1.32） | **-68.4%** |
 | | 缓存读 | ¥2.00 | **¥0.462**（$0.0689） | **-76.9%** |
 | **GLM-5.3-Flash** | 输入 | ¥0.80 | **¥0.239**（$0.0356） | **-70.1%** |
 | | 输出 | ¥2.80 | **¥0.547**（$0.0815） | **-80.5%** |
 | | 缓存读 | ¥0.23 | **¥0.0503**（$0.0075） | **-78.1%** |
 
-→ **GLM 系渠道价全面大幅低于官方**，是本次对比中价差最大的族；但 `Wafer` 的 $0.0699 输入与 $1.40 输出**不是同一渠道组合**，实际选渠道须按输入/输出比例核算。
+→ **GLM 系渠道价全面大幅低于官方**，是本次对比中价差最大的族；但 `Wafer` 的 $0.0698 输入与 $1.32 输出**不是同一渠道组合**，实际选渠道须按输入/输出比例核算。
 
 ### Kimi K3 / K3.1 Pro / K2.7 Code
 
 | 模型 | 项 | 官方 | 渠道最低 | 差额 |
 |---|---|---:|---:|---:|
-| **Kimi K3** | 输入 | ¥20.00 | **¥1.027**（$0.153） | **-94.9%** |
+| **Kimi K3** | 输入 | ¥20.00 | **¥0.975**（$0.1453） | **-95.1%** |
 | | 输出 | ¥100.00 | **¥60.386**（$9.00） | **-39.6%** |
 | | 缓存读 | ¥2.00 | **¥0.671**（$0.10） | **-66.5%** |
 | **Kimi K3.1 Pro** | 输入 | ¥13.00 | **¥1.612**（$0.2403） | **-87.6%** |
@@ -223,12 +224,12 @@ date: 2026-11-26
 |:--:|---|---:|
 | 1 | GLM-5.3-Flash | **0.239** |
 | 2 | DeepSeek V4.1 Flash | **0.342** |
-| 3 | GLM-5.3 | **0.469** |
+| 3 | GLM-5.3 | **0.468** |
 | 4 | MiniMax M3.1 Flash | **0.503** |
 | 5 | MiMo V2.6 Flash | **0.671** |
 | 6 | Tencent Hy3 | **0.886** |
 | 7 | Qwen3.8 Flash | **1.006** |
-| 8 | Kimi K3 | **1.027** |
+| 8 | Kimi K3 | **0.975** |
 | 9 | MiniMax M3 | **1.503** |
 | 10 | Kimi K3.1 Pro | **1.612** |
 | 11 | Qwen3.7 Plus | **2.147** |
@@ -255,8 +256,8 @@ date: 2026-11-26
 | 8 | MiniMax M3 | **5.904** |
 | 9 | Tencent Hy4 | **8.390** |
 | 10 | Qwen3.7 Plus | **8.588** |
-| 11 | GLM-5.3 | **9.393** |
-| 12 | DeepSeek V4 Pro | **10.118** |
+| 11 | GLM-5.3 | **8.855** |
+| 12 | DeepSeek V4 Pro | **10.108** |
 | 13 | Tencent Hy4 preview | **16.781** |
 | 14 | Step 5 Preview | **18.116** |
 | 15 | Kimi K2.7 Code | **20.129** |
@@ -305,10 +306,10 @@ date: 2026-11-26
 
 ## 主要来源
 
-- DeepSeek：`api-docs.deepseek.com/zh-cn/quick_start/pricing`（2026-11-26）
-- 智谱：`docs.bigmodel.cn/cn/guide/start/pricing`（2026-11-26）
-- Kimi：`platform.kimi.com/docs/pricing/chat`（2026-11-26）
-- 小米 MiMo：`mimo.mi.com`（2026-11-26）
-- MiniMax：`platform.minimaxi.com/document/price`（2026-11-26）
-- OpenRouter：`openrouter.ai/api/v1/models` 与 `/models/{slug}/endpoints`（2026-11-26）
-- 平台内部价：`opencode.ai/inference/go/v1/models`、`api.commandcode.ai/provider/v1/models`、CLI `command-code@1.93.4`
+- DeepSeek：`api-docs.deepseek.com/zh-cn/quick_start/pricing`（2026-11-30）
+- 智谱：`docs.bigmodel.cn/cn/guide/start/pricing`（2026-11-30）
+- Kimi：`platform.kimi.com/docs/pricing/chat`（2026-11-30）
+- 小米 MiMo：`mimo.mi.com`（2026-11-30）
+- MiniMax：`platform.minimaxi.com/document/price`（2026-11-30）
+- OpenRouter：`openrouter.ai/api/v1/models` 与 `/models/{slug}/endpoints`（2026-11-30）
+- 平台内部价：`opencode.ai/inference/go/v1/models`、`api.commandcode.ai/provider/v1/models`、CLI `command-code@1.93.5`

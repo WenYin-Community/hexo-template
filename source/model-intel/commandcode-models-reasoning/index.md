@@ -1,40 +1,40 @@
 ---
-title: CommandCode 全模型推理档位速查（2026-11-26）
-date: 2026-11-26
+title: CommandCode 全模型推理档位速查（2026-11-30）
+date: 2026-11-30
 ---
 
-> CLI 1.93.4 / 105 款模型的推理档位、上下文与网关价。数据抓取日 **2026-11-26**。
+> CLI 1.93.5 / 105 款模型的推理档位、上下文与网关价。数据抓取日 **2026-11-30**。
 
 [← 返回「模型情报」合集](/model-intel/)
 
 ---
 
-> 覆盖 **command-code 网关 Provider API 105 个端点** 与 **CLI 1.93.4 官方目录 105 款**（抓取日 **2026-11-26**）。
+> 覆盖 **command-code 网关 Provider API 105 个端点** 与 **CLI 1.93.5 官方目录 105 款**（抓取日 **2026-11-30**）。
 > ✅ **档位唯一口径 = CLI 包内 `models.md`**：在线 Provider API 只返回 ID / `context_length` / `supported_endpoints`，**不含价格与推理档位**。
-> ✅ **两源完全收敛**：网关 API **105 款 = CLI 1.93.4 目录 105 款，差集 0**，逐 ID 一致，可任选一源。
+> ✅ **两源完全收敛**：网关 API **105 款 = CLI 1.93.5 目录 105 款，差集 0**，逐 ID 一致，可任选一源。
 > **档位说明**：① `deepseek/*` 全线含 **`off`**（可关闭思考）；② `claude-*` / `gpt-*` 多为五档 `low, medium, high, xhigh, max`；③ `Qwen 3.8` 系为 `low, medium, xhigh`（**无 high**）；④ `zai-org/GLM-5.2` 仅 `high, max` 两档。
-> 本文档为**当前状态速查**：档位、价格、套餐门槛全部取自 `command-code` **CLI 1.93.4** 包内官方目录与 Provider API（2026-11-26 抓取），不含历史版本对照。
+> 本文档为**当前状态速查**：档位、价格、套餐门槛全部取自 `command-code` **CLI 1.93.5** 包内官方目录与 Provider API（2026-11-30 抓取），不含历史版本对照。
 
 ## 数据源与刷新方法
 
 | 数据 | 来源 | 说明 |
 |---|---|---|
-| 在线模型全名单（**105**） | `GET https://api.commandcode.ai/provider/v1/models` | 官方 Provider API，**2026-11-26 匿名抓取**；返回字段含 `context_length` / `supported_endpoints`，**不含价格与推理档位**；**与 CLI 1.93.4 目录逐 ID 一致，差集 0** |
-| 推理能力 / 可选档位 / 网关价 / 套餐下限（**权威**） | `npm pack command-code@latest` → `package/dist/bundled/command-code-knowledge/reference/models.md` | CLI 官方模型目录，含 Id / Name / Context / **Efforts** / $每1M / **Min plan** / Best for；**版本 1.93.4，共 105 款（19,175 字节 / 145 行）**；其中 **78 款有档位、27 款为 `—`** |
-| 退役公告 | 同上 → `package/CHANGELOG.md` | 仅作辅助；**1.93.4 包内 CHANGELOG 已不再逐条保留早期模型的增删记录**，不得据版本号倒推上架时间 |
+| 在线模型全名单（**105**） | `GET https://api.commandcode.ai/provider/v1/models` | 官方 Provider API，**2026-11-30 匿名抓取**；返回字段含 `context_length` / `supported_endpoints`，**不含价格与推理档位**；**与 CLI 1.93.5 目录逐 ID 一致，差集 0** |
+| 推理能力 / 可选档位 / 网关价 / 套餐下限（**权威**） | `npm pack command-code@latest` → `package/dist/bundled/command-code-knowledge/reference/models.md` | CLI 官方模型目录，含 Id / Name / Context / **Efforts** / $每1M / **Min plan** / Best for；**版本 1.93.5，共 105 款（19,175 字节 / 145 行）**；其中 **78 款有档位、27 款为 `—`** |
+| 退役公告 | 同上 → `package/CHANGELOG.md` | 仅作辅助；**1.93.5 包内 CHANGELOG 已不再逐条保留早期模型的增删记录**，不得据版本号倒推上架时间 |
 | 档位口径（快照，已过时） | [`pi-commandcode-provider`](https://www.npmjs.com/package/pi-commandcode-provider) | 由旧版 CLI 生成的静态快照；滞后于 CLI，仅作对照，**禁止作为档位依据** |
 
 **刷新方法**：重新执行
 ```bash
-curl -s https://api.commandcode.ai/provider/v1/models          # 在线全模型名单（11-26 = 105 个 ID）
-npm view command-code version                                   # CLI 最新版（11-26 = 1.93.4）
+curl -s https://api.commandcode.ai/provider/v1/models          # 在线全模型名单（11-30 = 105 个 ID）
+npm view command-code version                                   # CLI 最新版（11-30 = 1.93.5）
 ```
 ```bash
 mkdir -p /tmp/cc && cd /tmp/cc && npm pack command-code@latest >/dev/null 2>&1
 tar xzOf command-code-*.tgz package/dist/bundled/command-code-knowledge/reference/models.md > m.md
 tar xzOf command-code-*.tgz package/CHANGELOG.md > c.md
 ```
-> ⚠️ **沙箱注意**：包体约 4.3 MB（1.93.4 实测 4,326,051 字节），**禁止 `tar xzf` 全量解压**（会报「设备上没有空间」）；必须用 `tar xzOf <tgz> <包内路径>` 直接流式取单个文件。
+> ⚠️ **沙箱注意**：包体约 4.3 MB（1.93.5 实测 4,339,766 字节），**禁止 `tar xzf` 全量解压**（会报「设备上没有空间」）；必须用 `tar xzOf <tgz> <包内路径>` 直接流式取单个文件。
 
 **新模型核实要求**：先 diff Provider API 全名单与本文表内条目，新增端点**直接读 CLI 包内 `models.md` 取档位与价格**；**禁止按同族模型外推**。未列入档位列的模型不代表不推理——见第二节「自动档」。
 
@@ -159,8 +159,8 @@ tar xzOf command-code-*.tgz package/CHANGELOG.md > c.md
 | `recursive/flint-v1.0:free` | Flint | 262K | _自动（官方未公布档位）_ | $0/$0 · cache $0 | Go and above |
 | `claude-haiku-4-5-20251001` | Claude Haiku 4.5 | 200K | _自动（官方未公布档位）_ | $1/$5 · cache $0.1 (write $1.25) | Pro and above |
 
-> 计数核对：**78 + 27 = 105**，与 CLI **1.93.4** 官方目录 105 款一致（`Efforts` 列非 `—` 者 78 款、为 `—` 者 27 款）；**Provider API 实测 105 个 ID，与目录逐 ID 一致（差集 0）**。
-> ⚠️ **本期新增 1 款**：`thinkingmachines/inkling-2-mini`（1.05M、$0.075/$0.30、五档含 `off`），使目录从 104 → **105**。其余 ID 未增减。
+> 计数核对：**78 + 27 = 105**，与 CLI **1.93.5** 官方目录 105 款一致（`Efforts` 列非 `—` 者 78 款、为 `—` 者 27 款）；**Provider API 实测 105 个 ID，与目录逐 ID 一致（差集 0）**。
+> **目录组成**：105 款中含 `thinkingmachines/inkling-2-mini`（1.05M、$0.075/$0.30、五档含 `off`）；其余为既有 ID。
 
 ## 三、免费 / 零消耗端点
 
@@ -173,7 +173,7 @@ tar xzOf command-code-*.tgz package/CHANGELOG.md > c.md
 > ⚠️ **Kimi K2 系列下线预告**：Kimi 官方定价页明示 **K2 系列将于 2026 年 12 月底下线**；CommandCode 目录内的 `Kimi-K2.7-Code` / `-Highspeed` / `Kimi-K2.6` / `Kimi-K2.5` 均属该系列，**长期配置应迁移至 K3 / K3.1 Pro**。
 > ⚠️ **GLM-5.4 尚未进入 CommandCode**：智谱官方文档已上线 GLM-5.4（1M / 128K 输出，仅 GLM Coding Plan 用户可用，API 待安全评估），**CC 目录与网关均无该 ID**。
 
-## 四、套餐矩阵与 API（2026-11-26 复核）
+## 四、套餐矩阵与 API（2026-11-30 复核）
 
 **Provider API 三协议齐备**（`https://api.commandcode.ai/provider/v1/`）：
 
@@ -182,9 +182,9 @@ tar xzOf command-code-*.tgz package/CHANGELOG.md > c.md
 | `/v1/chat/completions` | OpenAI Chat Completions | 通用兼容 |
 | `/v1/responses` | OpenAI Responses | 自 CLI 1.55.0 起支持；**与 OpenCode Go 的套餐 API 协议能力一致** |
 | `/v1/messages` | Anthropic Messages | Claude 系与 Qwen / MiniMax 等 |
-| `/v1/models` | 目录 | **11-26 返回 105 个 ID**（CLI 1.93.4 目录 105 款，**逐 ID 一致、差集 0**） |
+| `/v1/models` | 目录 | **11-30 返回 105 个 ID**（CLI 1.93.5 目录 105 款，**逐 ID 一致、差集 0**） |
 
-**套餐矩阵（官方 Pricing & Limits 页，2026-11-26）**：
+**套餐矩阵（官方 Pricing & Limits 页，2026-11-30）**：
 
 | 套餐 | 月费 | 月额度 | 5 小时窗口 | 每周窗口 | 官方请求量估算 | 最低可用模型层级 |
 |---|---|---|---|---|---|---|
@@ -208,7 +208,7 @@ tar xzOf command-code-*.tgz package/CHANGELOG.md > c.md
 > **思考强度调节**：内置 `/effort [level]` + 全局 `effort` / 逐模型 `reasoningEffort`（low→max，**按模型支持**；不支持时提示 "effort isn't supported for that model"）。
 > **Provider API 访问**：除 Command Code Go 计划外全部计划有 API 访问（Go 用 Key 调 Provider API 返回 403 `upgrade_required`）；Provider 套餐 $15/月 + **$1.01 卡费** PAYG 无加价、Deals 自动应用；模型命名 `provider/model-slug`（Claude 系无前缀）；流式 usage 自动回传；错误码含 403 `upgrade_required` 与 422 `cmd_zdr_no_providers`。
 
-## 五、逐模型月额度（GOAT 计划页，2026-11-26）
+## 五、逐模型月额度（GOAT 计划页，2026-11-30）
 
 > 单位美元，三张表合计 68 条；**逐模型额度共享同一套餐池，不可相加**。本表与上一节「Deals」的区别：Deals 是临时加成，本表是页面标称额度（已含 Deals 后的现值）。
 
@@ -227,6 +227,6 @@ tar xzOf command-code-*.tgz package/CHANGELOG.md > c.md
 
 > ⚠️ **DeepSeek 系分时价（GOAT 页内嵌 `timeOfDay` 字段）**：`DeepSeek V4.1 Flash (latest)`、`DeepSeek V4 Flash (latest)`、`DeepSeek V4 Flash Vision (exp)` 均为 **off-peak $0.15/$0.60，peak $0.30/$1.20（01–04 & 06–10 UTC，周一至周五，7h/day，17h/day 为 off-peak）**；`DeepSeek V4 Pro (latest)` 为 **off-peak $0.66/$1.98，peak $1.32/$3.96**（同一窗口）。**额度表内价均为 off-peak 标价**。
 
-> **页头计数（11-26 实测，四套并存）**：GOAT 档位页 `/docs/plans/goat` = **GOAT plan 76 / All plans 107 / Deals 3 / Free 2**；Pricing & Limits 页 `/docs/resources/pricing-limits` 的 Deals 小节实列 **8 条**；**网关 API 105 = CLI 1.93.4 目录 105（差集 0）**。**四个数字互不相同，引用时必须标来源页/源**——`All plans 107` 含 Go 及以上套餐的重复计项，不等于在线端点数。
+> **页头计数（11-30 实测，四套并存）**：GOAT 档位页 `/docs/plans/goat` = **GOAT plan 76 / All plans 107 / Deals 3 / Free 2**；Pricing & Limits 页 `/docs/resources/pricing-limits` 的 Deals 小节实列 **8 条**；**网关 API 105 = CLI 1.93.5 目录 105（差集 0）**。**四个数字互不相同，引用时必须标来源页/源**——`All plans 107` 含 Go 及以上套餐的重复计项，不等于在线端点数。
 
-> **收录与退役口径**：**1.93.4 包内 CHANGELOG（3,821 行）只记功能与修复行**，`Kimi K3.1 Pro`、`GPT-6.1 Terra`、`ornith-1.5-122b`、`ling-3.1-flash-1019` 等均无增删条目——**版本号不可倒推上架时间**，一律以 `models.md` 实际存在为准。本期唯一净增为 `thinkingmachines/inkling-2-mini`。
+> **收录与退役口径**：**1.93.5 包内 CHANGELOG（3,831 行）只记功能与修复行**，`Kimi K3.1 Pro`、`GPT-6.1 Terra`、`ornith-1.5-122b`、`ling-3.1-flash-1019` 等均无增删条目——**版本号不可倒推上架时间**，一律以 `models.md` 实际存在为准。目录现含 `thinkingmachines/inkling-2-mini`；版本号与模型增删无关。

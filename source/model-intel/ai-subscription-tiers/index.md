@@ -1,24 +1,24 @@
 ---
-title: AI 订阅档位横向对比：$10 档三家 · $20 档四家（2026-11-26）
-date: 2026-11-26
+title: AI 订阅档位横向对比：$10 档三家 · $20 档四家（2026-11-30）
+date: 2026-11-30
 ---
 
-> 同价位订阅横向对比：$10 档（OpenCode Go / CommandCode GOAT / OpenDesign Go）与 $20 档（Ollama Pro / CommandCode Pro / OpenDesign Go Plus / Go Teams）。数据抓取日 **2026-11-26**。
+> 同价位订阅横向对比：$10 档（OpenCode Go / CommandCode GOAT / OpenDesign Go）与 $20 档（Ollama Pro / CommandCode Pro / OpenDesign Go Plus / Go Teams）。数据抓取日 **2026-11-30**。
 
 [← 返回「模型情报」合集](/model-intel/)
 
 ---
 
-> 数据来源（**抓取日期 2026-11-26**）：
+> 数据来源（**抓取日期 2026-11-30**）：
 > - **覆盖范围**：**$10 档**（OpenCode Go / CommandCode GOAT / **OpenDesign Go**）+ **$20 档**（**Ollama Pro** / CommandCode Pro / OpenCode Go Teams / **OpenDesign Go Plus**）。$10 档主对比见第一至三节，$20 档见第五节。
-> - **OpenCode Go**：官方文档 opencode.ai/docs/go、**Console Go 页 `opencode.ai/console/go`（公开页）**、清单 API `/inference/go/v1/models`（**37 个 ID = 31 文本 + 3 decision + 3 embedding**）。
+> - **OpenCode Go**：官方文档 opencode.ai/docs/go、**Console Go 页 `opencode.ai/console/go`（公开页）**、清单 API `/inference/go/v1/models`（**36 个 ID = 30 文本 + 3 decision + 3 embedding**）。
 > - **CommandCode**：`commandcode.ai/docs/plans/goat`（SSR 可 curl）、`/docs/resources/pricing-limits`（Deals 明细 + 套餐矩阵）。**页头计数：GOAT plan 76 / All plans 107 / Deals 3 / Free 2**；**Pricing & Limits 页 Deals 小节实列 8 条**。
-> - **档位权威源**：CLI 包内官方目录 `command-code@1.93.4` → `reference/models.md`（**145 行 / 19,175 字节 / 105 款**）；**Provider API 在线 105 端点，与 CLI 目录逐 ID 一致、差集 0**。
-> - **OpenDesign**（open-design.ai/pricing）：**Go $10（首月 $8；年付 $84/年 = $7/月）/ Go Plus $20（首月 $16；$168/年 = $14/月）/ Go Pro $100（首月 $80；$840/年 = $70/月）/ Go Max $200（首月 $160；$1,680/年 = $140/月）**；**月额度上限 Go $220 / Plus $310 / Pro $780 / Max $1,410**；**Design Plan 已更名 Coding Plan**；官方页公布 **11 款 Coding Plan 模型的「Est. requests / 7 天」与「Monthly usage」双列**。
+> - **档位权威源**：CLI 包内官方目录 `command-code@1.93.5` → `reference/models.md`（**145 行 / 19,175 字节 / 105 款**）；**Provider API 在线 105 端点，与 CLI 目录逐 ID 一致、差集 0**。
+> - **OpenDesign**（open-design.ai/pricing）：**Go $10（首月 $8；年付 $84/年 = $7/月）/ Go Plus $20（首月 $16；$168/年 = $14/月）/ Go Pro $100（首月 $80；$840/年 = $70/月）/ Go Max $200（首月 $160；$1,680/年 = $140/月）**；**月额度上限 Go $220 / Plus $310 / Pro $780 / Max $1,410**；**Design Plan 已更名 Coding Plan**；官方页公布 **13 款 Coding Plan 模型的「Est. requests / 7 天」与「Monthly usage」双列**。
 > - **Ollama**（ollama.com/pricing）：Pro **$20/月含 $60/月用量**（年付 $200/年 = $16.67/月），Max $100 含 $300，Team $500 含 $1,000 共享；**按 token 计费、无 5 小时 / 每周窗口**，超出按同价 PAYG 继续；**峰谷定义 = 工作日 12:00–18:00 UTC 为 peak，其余与周末全天为 off-peak**。
 > - 🎯 **本文定位**：**同价位横向对比**。**$10 档**：OpenCode Go / CommandCode GOAT / OpenDesign Go；**$20 档**：Ollama Pro / CommandCode Pro / OpenDesign Go Plus / OpenCode Go Teams。Go 内部 Teams / Plus 档位单列于**第四节**。
 > - 🎯 **额度口径**：**三平台同价 $10，但额度语义完全不同**——**Go 是"共享百分比池 + 逐模型 $ 分母"**；**GOAT 是"逐模型 credits 累加成套餐级 Up to $100"**；**OpenDesign 是"Coding Plan 池 + Top Models 池"双池、且 Go 档 Top Models 为 $0**。
-> - 折算汇率：1 美元 ≈ 6.7096 元人民币（中国外汇交易中心 2026-11-26 中间价）。
+> - 折算汇率：1 美元 ≈ 6.7096 元人民币（中国外汇交易中心 2026-11-30 中间价）。
 > - ⚠️ **退役现状**：`stealth/pixel-canary`、`stealth/space-bunny-alpha`、`stealth/cat-jam:free`、`space-bunny` / `space-bunny-free`、`xiaomi/mimo-v2.5` 系——均已从网关 API 与 CLI 目录同步移除。
 
 ---
@@ -33,9 +33,9 @@ date: 2026-11-26
 | **月额度上限** | **无套餐级总额**；文本分 **6 档：$15 / $20 / $30 / $60 / $100 / $200**；decision/embedding 另计 **$10** | 逐模型分档（$10 / $15 / $20 / $33 / $40 / $47 / $50 / $60 / $70 / $100），套餐级 **Up to $100** | **$220**（Coding Plan 最高 $220 + **Top Models $0**） |
 | 5 小时窗口 | **月额度 × 20%** | **Up to $20**（套餐级） | 存在 5 小时窗口，**金额未披露** |
 | 7 天 / 周窗口 | **月额度 × 50%**（周一 00:00 UTC 重置） | **Up to $50**（套餐级） | 逐模型给「**Est. requests / 7 天**」 |
-| 模型范围 | **31 款文本 + 6 款 decision/embedding** | **GOAT 76 款**（All plans 107 / 网关 105 / CLI 105） | **Coding Plan 11 款**（另有 Top Models 20 款**不含**） |
-| premium 模型 | 部分（`gpt-6-luna`、`kimi-k3`、`grok-4.7`、`claude-haiku-5-5` 等） | 有（GPT / Claude / Gemini 系，Opus 需 Max） | **Go 档完全不可用**（Claude / GPT-6 Astra / Gemini 4 系列需 **Go Plus** 起） |
-| 免费 / 兜底 | Zen `-free` 11 款 + Big Pickle；可开 **Extra Usage** 走 Console credits | 免费 2 款（各 1,000 次/日）+ PAYG 回落 | Free 版**无周期性额度**；额度用尽需升档 / 自动充值 / BYOK |
+| 模型范围 | **30 款文本 + 6 款 decision/embedding** | **GOAT 76 款**（All plans 107 / 网关 105 / CLI 105） | **Coding Plan 13 款**（另有 Top Models 18 款**不含**） |
+| premium 模型 | 部分（`gpt-6-luna`、`kimi-k3`、`grok-4.7`、`claude-haiku-5-5` 等） | 有（GPT / Claude / Gemini 系，Opus 需 Max） | **Top Models 不可用**；Coding Plan 已含 **GPT-6 Luna / Claude Haiku 5.5**（各 $15 档），前沿 Claude / GPT-6 Astra / Gemini 4 仍需 **Go Plus** 起 |
+| 免费 / 兜底 | Zen `-free` 10 款 + Big Pickle；可开 **Extra Usage** 走 Console credits | 免费 2 款（各 1,000 次/日）+ PAYG 回落 | Free 版**无周期性额度**；额度用尽需升档 / 自动充值 / BYOK |
 | API 支持 | 四类端点（`/inference/go/{openai,anthropic,google,systemone}/v1*`） | 三协议（Chat Completions / Responses / Messages） | **OpenDesign API key**，可用于 Codex / Claude Code / OpenCode / Hermes，**与 App 共用同一份额度** |
 | 并发 | 未公布 | 未公布 | **10 个共享并发任务**（按 workspace 计，加人不加名额） |
 | 成员数 | 仅限单成员 workspace | Team Pro / Enterprise 支持团队 | **邀请成员免费、人数不限**（额度与并发共享） |
@@ -48,14 +48,14 @@ date: 2026-11-26
 
 | 额度池 | 覆盖模型 | Go 档额度 |
 |---|---|---|
-| **Coding Plan** | 11 款：DeepSeek V4.1 Flash / **V4.1 Flash Eco** / V4 Flash / **V4 Pro**、MiniMax M3.1 Flash、GLM-5.3 Flash、Kimi K2.7 Code、Hy4 Preview、MiMo V2.6 Flash / Pro、**DeepSeek V4 Flash Vision Exp** | **最高 $220/月** |
-| **Top Models** | 20 款：Claude Fable 5.2 / 5.1、Opus 5.5、GPT-6 Astra / Sol / 6.1 Terra、Gemini 4 Neon / Hydrogen / Argon、Kimi K3 / K3.1 Pro、Grok 4.7、Claude Sonnet 5.5、Muse 系等 | **$0（Go 档不含）** |
+| **Coding Plan** | 13 款：**GPT-6 Luna**、**Claude Haiku 5.5**、DeepSeek V4.1 Flash / **V4.1 Flash Eco** / V4 Flash / **V4 Pro**、MiniMax M3.1 Flash、GLM-5.3 Flash、Kimi K2.7 Code、Hy4 Preview、MiMo V2.6 Flash / Pro、**DeepSeek V4 Flash Vision Exp** | **最高 $220/月** |
+| **Top Models** | 18 款：Claude Fable 5.2 / 5.1、Opus 5.5、GPT-6 Astra / Sol / 6.1 Terra、Gemini 4 Neon / Hydrogen / Argon、Kimi K3 / K3.1 Pro、Grok 4.7、Claude Sonnet 5.5、Muse 系等 | **$0（Go 档不含）** |
 | **图像 / 视频 / 音频** | 12 款（Seedream 5.5、Seedance 2.5、GPT Image 2.6、Wan 2.7、ElevenLabs 等），**仅 API 可调** | 需更高档 |
 
-> 🔑 **扣费顺序官方原话**：「Coding Plan calls consume Coding Plan credits first, then remaining Top Model Credits (Go has none). Top Model calls consume Top Model Credits directly.」——**Go 档调用 premium 模型会直接失败，不是"扣更多"**。
+> 🔑 **扣费顺序官方原话**：「Coding Plan calls consume Coding Plan credits first, then remaining Top Model Credits (Go has none). Top Model calls consume Top Model Credits directly.」——**Go 档调用 Top Models 会直接失败，不是"扣更多"**；GPT-6 Luna 与 Claude Haiku 5.5 已移入 Coding Plan，可正常消耗。
 > 🔑 **额度不结转**：每计费周期重置；**7 天窗口自订阅开始时间起算**。
 
-**全档位对照（官方页 11-26 抓取）**：
+**全档位对照（官方页 11-30 抓取）**：
 
 | 档位 | 月付 | 首月价 | 年付 | 月总额度 | Coding Plan | Top Models | 并发 |
 |---|---|---|---|---|---|---|---|
@@ -81,17 +81,19 @@ date: 2026-11-26
 | MiniMax M3.1 Flash | 16,300 / $60 | 21,700 / $80 | 48,800 / $180 | 81,400 / $300 |
 | MiMo V2.6 Pro | 6,650 / $15 | 8,875 / $20 | 19,950 / $45 | 33,275 / $75 |
 | Hy4 Preview | 3,920 / $60 | 5,230 / $80 | 11,800 / $180 | 19,600 / $300 |
+| **Claude Haiku 5.5** | 5,400 / $15 | 7,200 / $20 | 16,200 / $45 | 26,900 / $75 |
+| **GPT-6 Luna** | 12,100 / $15 | 16,100 / $20 | 36,300 / $45 | 60,500 / $75 |
 | Kimi K2.7 Code | 3,750 / $60 | 5,000 / $80 | 11,200 / $180 | 18,800 / $300 |
 | DeepSeek V4 Pro | 3,120 / $60 | 4,160 / $80 | 9,360 / $180 | 15,600 / $300 |
 | DeepSeek V4.1 Flash Off-peak promo | 291,200 / **$60/周** | 388,400 / **$80/周** | 873,600 / **$180/周** | 1,456,000 / **$300/周** |
 
 > 🔑 **读法**：与 Go 的语义相同——「Monthly usage」是**该模型单独用到月额度上限时的分母**，**不是可累加的子额度**；表中「7 天请求」是官方按典型用量估的**请求数**（OpenDesign 是唯一同时公布请求数与美元额度的平台）。
 > 🔑 **与另两家的三个结构性差异**：
-> 1. **双池且 premium 另计**——Go 的 $220 **一分 Top Models 都不能用**；GOAT 与 Go 均可在同一额度池内选 premium 模型。
+> 1. **双池且 premium 另计**——Go 的 $220 **一分 Top Models 都不能用**；但 Coding Plan 已纳入 **GPT-6 Luna / Claude Haiku 5.5**，Go 档可直接使用这两款。
 > 2. **年付折扣力度最大**——Go $84/年 = $7/月，是三家 $10 档里唯一有**年付 + 首月折扣**的。
 > 3. **⚠️ 面值 ≠ 官方 API 等值**——第三方网关实测（OctaFuse，经 DeepSeek 官方价表反推）显示 Go 档 7 天 $30 ≈ $20 等值、月 $120 ≈ $80 等值（≈66.5%）；**该实测基于旧额度，本轮未复测**。采购应以自行核账为准。
 
-### CommandCode 全档位矩阵（11-26）
+### CommandCode 全档位矩阵（11-30）
 
 | 计划 | 价格/月 | Credits/月 | 估算请求 | 5h / 周窗口 |
 |---|---|---|---|---|
@@ -104,7 +106,7 @@ date: 2026-11-26
 | **Team Pro** | $40 | $40 | ~35K | $12 / $24 |
 | **Enterprise** | $5,000+ | Custom | Custom pool | 无滚动窗口上限 |
 
-> **四源计数口径不同，引用必须写明来源**：网关 API **105** / CLI **1.93.4** 目录 **105**（**两源逐 ID 一致，差集 0**）/ GOAT 档位文档页头 **GOAT plan 76 / All plans 107 / Deals 3 / Free 2** / Pricing & Limits 页的 Deals 小节实列 **8 条**。⚠️ **Deals 徽章写 3，但小节实列 8 条**——徽章数与条目数不是一回事。
+> **四源计数口径不同，引用必须写明来源**：网关 API **105** / CLI **1.93.5** 目录 **105**（**两源逐 ID 一致，差集 0**）/ GOAT 档位文档页头 **GOAT plan 76 / All plans 107 / Deals 3 / Free 2** / Pricing & Limits 页的 Deals 小节实列 **8 条**。⚠️ **Deals 徽章写 3，但小节实列 8 条**——徽章数与条目数不是一回事。
 > **滚动窗口按"credit 价值"计量**，不是请求数。**套餐级额度按档位递进：Go $10 → GOAT $100 → Pro $110 → Max 10× $150 → Max 20× $300**。
 
 ### GOAT 功能与限制要点
@@ -117,8 +119,8 @@ date: 2026-11-26
 - **⚠️ 额度是"共享单池"**：低额度模型按比例消耗更多 credits，**不可把各模型额度简单相加**。
 - **本期新增 1 款**：`thinkingmachines/inkling-2-mini`（1.05M、$0.075/$0.30、五档含 `off`），目录 104 → **105**。
 
-> **🔄 新模型查询要求**：四源交叉 diff —— ① `curl -s https://api.commandcode.ai/provider/v1/models`（**105**）；② CLI 包内目录（`command-code@1.93.4`，**105 款 / 145 行 / 19,175 字节**）；③ GOAT 档位文档页头（**76 / 107 / 3 / 2**）；④ Pricing & Limits 页（Deals 小节 **8 条**）。
-> Go 侧：`curl -sL https://opencode.ai/inference/go/v1/models`（**37 个 ID**）对 Console Go 页（**31 行文本 + 1 行残留**）——**以 API 为准**。
+> **🔄 新模型查询要求**：四源交叉 diff —— ① `curl -s https://api.commandcode.ai/provider/v1/models`（**105**）；② CLI 包内目录（`command-code@1.93.5`，**105 款 / 145 行 / 19,175 字节**）；③ GOAT 档位文档页头（**76 / 107 / 3 / 2**）；④ Pricing & Limits 页（Deals 小节 **8 条**）。
+> Go 侧：`curl -sL https://opencode.ai/inference/go/v1/models`（**36 个 ID**）对 Console Go 页（**30 行文本 + 2 行残留**：`GLM-5.2`、`Kimi K2.7 Code`）——**以 API 为准**。
 
 **关键差异**：GOAT 有**套餐级限额 Up to $100 / 5h $20 / 周 $50**；**Go 没有套餐级总额**，只有**逐模型 $ 分母 + 共享百分比池**。**Go 文本分 6 档（$15 / $20 / $30 / $60 / $100 / $200），GOAT 分 10 档（$10 ~ $100）**——**套餐级数字只是默认参考值，比较必须落到逐模型，见第二节。**
 
@@ -137,7 +139,7 @@ date: 2026-11-26
 | **`glm-5.3`** | 2,640 | 947 | **$200** | $70 | **Go 额度 2.86 倍** |
 | `kimi-k3` | 98 | **196** | $15 | $20 | GOAT 请求 +100%、额度 +33% |
 | `kimi-k3.1-pro` | 147 ⚠️ | **294** | **$60** | $20 | **Go 额度 3 倍**；请求数为 Console 旧估算 |
-| `kimi-k2.7-code` | 994 | **1,080** | **$60** | **$60** | 额度持平；GOAT 请求 +9% |
+| `kimi-k2.7-code` | ❌ 已下架 | **1,080** | — | **$60** | **GOAT 独占** |
 | `minimax-m3` | 3,210 | 2,770 | **$60** | $47（**2× Deal 后等效 $94**） | 标称 Go 高；**Deal 后 GOAT 反超** |
 | `minimax-m3.1-flash` | 3,880 | **4,230** | **$20** | **$20** | 持平；GOAT 请求 +9% |
 | `qwen3.7-plus` | **4,310** | 1,420 | **$60** | $33 | **Go 双高**：额度 +82%、请求 3 倍 |
@@ -172,7 +174,7 @@ date: 2026-11-26
 | GLM-5.3 | $200 | $70 | 20.0x | 7.0x | **Go** |
 | Kimi K3 | $15 | $20 | 1.5x | 2.0x | **GOAT** |
 | Kimi K3.1 Pro | $60 | $20 | 6.0x | 2.0x | **Go** |
-| Kimi K2.7 Code | $60 | $60 | 6.0x | 6.0x | **持平** |
+| Kimi K2.7 Code | ❌ 已下架 | $60 | — | 6.0x | **GOAT 独占** |
 | LongCat 2.5 / 2.0 | $60（2.5） | $50（2.0） | 6.0x | 5.0x | 不可直接比（不同代际） |
 | Step 5 Preview | $15 | $20 | 1.5x | 2.0x | **GOAT** |
 | Claude Haiku 5.5 | $15 | $20 | 1.5x | 2.0x | **GOAT** |
@@ -195,7 +197,7 @@ date: 2026-11-26
 | Muse Spark 1.3 Contributor | $60 | $20 | 6.0x | 2.0x | **Go** |
 | Gemini 4 Argon | $30 | ❌ 未上架（Pro 起） | 3.0x | — | **Go 独占** |
 
-> **四项持平**：`deepseek-v4.1-flash`（$100）、`kimi-k2.7-code`（$60）、`qwen4-max`（$15）、`minimax-m3.1-flash`（$20）。
+> **三项持平**：`deepseek-v4.1-flash`（$100）、`qwen4-max`（$15）、`minimax-m3.1-flash`（$20）。
 > **Go 优势项（10 款）**：`glm-5.3`、`kimi-k3.1-pro`、`hy4`、`mimo-v2.6-flash`、`muse-spark-1.2/1.3-contributor`、`qwen3.7-plus`、`qwen3.8-flash`、`minimax-m3`（标称）、`hy4-preview`。
 > **GOAT 优势项（11 款）**：`glm-5.3-flash`、`hy3`，以及**全部 $15 档模型**（`kimi-k3`、`qwen3.8-max`、`grok-4.7`、`deepseek-v4-pro`、`gpt-5.6-luna`、`gpt-6-luna`、`claude-haiku-5-5`、`step-5-preview`、`mimo-v2.6-pro`）——GOAT 统一给 $20。
 
@@ -251,9 +253,9 @@ date: 2026-11-26
 |---|---|
 | **GOAT 更大方（11 款）** | **`glm-5.3-flash`（$100 vs Go $60）**、`hy3`（$70 vs $60），以及**全部 Go $15 档**：`kimi-k3`、`qwen3.8-max`、`grok-4.7`、`deepseek-v4-pro`、`gpt-5.6-luna`、`gpt-6-luna`、`claude-haiku-5-5`、`step-5-preview`、`mimo-v2.6-pro`——GOAT 统一 $20 |
 | **Go 更大方（10 款）** | **`glm-5.3`（$200 vs $70）**、**`kimi-k3.1-pro`（$60 vs $20）**、**`mimo-v2.6-flash` / `muse-spark-1.2` / `muse-spark-1.3`（$60 vs $20）**、`hy4`（$60 vs $20）、`qwen3.7-plus`（$60 vs $33）、`qwen3.8-flash`（$30 vs $20）、`hy4-preview`（$30 vs $20）、`minimax-m3`（$60 vs $47，**但 GOAT 有 2× Deal → 等效 $94 反超**） |
-| **持平（4 款）** | `deepseek-v4.1-flash`（双方 $100）、`kimi-k2.7-code`（$60）、`qwen4-max`（$15）、`minimax-m3.1-flash`（$20） |
+| **持平（3 款）** | `deepseek-v4.1-flash`（双方 $100）、`qwen4-max`（$15）、`minimax-m3.1-flash`（$20） |
 | **GOAT 独占（Go 无对应）** | `ling-3.1-flash` / `-1019`（$100）、`qwen 3.8 27b`（$70）、`deepseek-v4.1-flash fast`（$60）/ `ultrafast`（$20）、`qwen 3.8 omni flash`、`glm-5.3-flashx`、`step 3.x flash`、`inkling` / `inkling 2 mini`、`muse ember`、`jev`（595,000 次/月）、`mimo v2.6 pro ultraspeed`（$10） |
-| **Go 独占（GOAT 无对应）** | `gemini-4-argon`（$30，**12-01 起单价翻倍**）、`longcat-2.5`（$60）、`hy4-flash-free`、`hungerg-free`、`iceman-contributor-free`、3 款 decision + 3 款 embedding |
+| **Go 独占（GOAT 无对应）** | `gemini-4-argon`（$30，**单价已翻倍至 $4/$20**）、`longcat-2.5`（$60）、`hy4-flash-free`、`hungerg-free`、`iceman-contributor-free`、3 款 decision + 3 款 embedding |
 
 ### 3.2 P0 决策
 
@@ -283,7 +285,7 @@ date: 2026-11-26
 
 > 🔑 **这是三条完全不同的加成逻辑**：Teams 是**加数**（+$5）、Plus 是**乘数**（×2~×4）、Go 是基准。**加数对高额度模型几乎无感、对低额度模型提升明显；乘数反之**。
 
-### 4.2 逐模型额度全表（27 款付费文本 + 6 款 decision/embedding + 4 款免费，按 Plus 倍率分组）
+### 4.2 逐模型额度全表（26 款付费文本 + 6 款 decision/embedding + 4 款免费，按 Plus 倍率分组）
 
 | Plus 倍率 | 模型 | Go $10 | Teams $20·成员 | Plus $40 |
 |:--:|---|---:|---:|---:|
@@ -294,9 +296,8 @@ date: 2026-11-26
 | | `mimo-v2.6-flash` | $60 | $65 | $120 |
 | | `muse-spark-1.2-contributor` | $60 | $65 | $120 |
 | | `muse-spark-1.3-contributor` | $60 | $65 | $120 |
-| **3x**（5 款） | | | | |
+| **3x**（4 款） | | | | |
 | | `glm-5.3-flash` | $60 | $65 | $180 |
-| | `kimi-k2.7-code` | $60 | $65 | $180 |
 | | `minimax-m3` | $60 | $65 | $180 |
 | | `qwen3.7-plus` | $60 | $65 | $180 |
 | | `qwen3.8-flash` | $30 | $35 | $90 |
@@ -320,8 +321,8 @@ date: 2026-11-26
 | **$10 档（6 款）** | 3 decision + 3 embedding | $10 | $15 | $40 |
 | **免费（4 款）** | `beam-free` / `hy4-flash-free` / `hungerg-free` / `iceman-contributor-free` | ∞ | ∞ | ∞ |
 
-> **倍率分布：2x × 6 款 / 3x × 5 款 / 4x × 16 款**——**Plus 的加成重心在 4x（16 款，占 59%）**。
-> ⚠️ **`gemini-4-argon` 的 $2/$10 是 50% 折扣价，12-01 起翻倍为 $4/$20**（额度不变）。
+> **倍率分布：2x × 6 款 / 3x × 4 款 / 4x × 16 款**——**Plus 的加成重心在 4x（16 款，占 62%）**。
+> ⚠️ **`gemini-4-argon` 的 50% 折扣已到期**：现价 **$4/$20/$0.20**，额度仍为 $30（Plus $120，4x）。
 
 ### 4.3 单位价值（每 1 美元买到多少额度）
 
@@ -346,7 +347,7 @@ date: 2026-11-26
 - **P0 团队多人、各自独立额度** → **选 Teams $20/成员**。**这是 Teams 存在的唯一理由**；⚠️ 但**人均额度效率低于 Go**（0.51~0.75x），3 人 Teams = $60/月，已超过单人 Plus $40。
 - **P1 需要"更长的天花板"而非"更便宜"** → **Plus $40** 只在 **4x 档 16 款**上做到持平；用于大项目 / 长会话防撞墙，**不要期待省钱**。
 - **P1 主力是 2x 档（`glm-5.3` / `deepseek-v4.1-flash` / `kimi-k3.1-pro` / `mimo-v2.6-flash` / `muse-spark`）** → **绝对留 Go**。升 Plus 单位价值腰斩。
-- **P1 主力是 3x 档（`glm-5.3-flash` / `kimi-k2.7-code` / `minimax-m3` / `qwen3.7-plus` / `qwen3.8-flash`）** → **留 Go 或换 GOAT**（GOAT 的 `glm-5.3-flash` 给 $100），**不要升 Plus**（−25%）。
+- **P1 主力是 3x 档（`glm-5.3-flash` / `minimax-m3` / `qwen3.7-plus` / `qwen3.8-flash`）** → **留 Go 或换 GOAT**（GOAT 的 `glm-5.3-flash` 给 $100），**不要升 Plus**（−25%）。
 - **P2 需要 Teams 又要高额度** → **Teams + 按需 credits**（超限可开 **Extra Usage**）。
 - **P2 需要结构化决策 / RAG** → **Go 的 decision / embedding 模型按量等价（$10 档）**，无折扣但也无溢价；这是 GOAT / OpenDesign 目前没有的独立能力。
 
@@ -358,10 +359,10 @@ date: 2026-11-26
 
 | 平台 / 档位 | 月费 | 月额度 | **性价比** | 窗口限制 | 模型范围 | 额度能否跨模型混用 |
 |---|---|---:|---:|---|---|---|
-| **OpenDesign Go Plus** | $20（首月 $16；年付 $168 = $14/月） | **$310**（Coding Plan $290 + Top Models $20） | **15.5x** | 5 小时 + 7 天（**金额未披露**） | Coding Plan 11 款 **+ Top Models 20 款** | **两池独立**，Top Models 仅 $20 |
+| **OpenDesign Go Plus** | $20（首月 $16；年付 $168 = $14/月） | **$310**（Coding Plan $290 + Top Models $20） | **15.5x** | 5 小时 + 7 天（**金额未披露**） | Coding Plan 13 款 **+ Top Models 18 款** | **两池独立**，Top Models 仅 $20 |
 | **CommandCode Pro** | $20 | **Up to $110** | **5.5x** | 5h **$22** / 周 **$55** | GOAT 全部 + 更多 premium（Claude Sonnet 5.5、GPT-6 Sol 等；Opus / Fable 仍需 Max） | 按模型分档，单池 |
 | **Ollama Pro** | $20（年付 $16.67） | **$60 用量** | **3.0x** | **无 5 小时 / 无每周限制** | 开放权重模型（26 款，含 Kimi K3 / GLM-5.3 / Hy4） | 单池，按 token 计费 |
-| **OpenCode Go Teams** | **$20 / 成员** | **逐模型 = Go + $5**（$15→$20、$60→$65、$100→$105、$200→$205） | **0.51~0.75x**（相对 Go，见 §4.3） | 5h = 月额度 20% / 周 50% | 与 Go 同（31 文本 + 6 decision/embedding） | 按模型分档，**每成员独立** |
+| **OpenCode Go Teams** | **$20 / 成员** | **逐模型 = Go + $5**（$15→$20、$60→$65、$100→$105、$200→$205） | **0.51~0.75x**（相对 Go，见 §4.3） | 5h = 月额度 20% / 周 50% | 与 Go 同（30 文本 + 6 decision/embedding） | 按模型分档，**每成员独立** |
 
 ### 5.1 四家的结构性差异
 
@@ -381,7 +382,7 @@ date: 2026-11-26
 
 > ⚠️ **跨平台不可简单比 $310 / $110 这类宣传值**：OpenDesign 的宣传额度是 **credits 面值**（第三方旧实测约 66.5%）；Ollama 的 $60 是**按 token 实付**、无窗口损耗；CommandCode 的 $100/$110 是**官方 API 等值的 credit**。三者的"1 美元额度"含金量不同。
 
-### 5.3 Ollama 逐模型价格表（每百万 token，官网 2026-11-26 抓取）
+### 5.3 Ollama 逐模型价格表（每百万 token，官网 2026-11-30 抓取）
 
 > Ollama **按 token 计费，不按请求计费**——**没有「每月多少次请求」的换算表**，本工作区不对其请求数做估算。Pro 的 $60 / Max 的 $300 / Team 的 $1,000 是**美元用量池**，按下表费率逐 token 扣减，用尽后按同价 PAYG 继续。**官网现列 26 款**。
 
