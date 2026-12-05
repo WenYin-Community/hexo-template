@@ -1,48 +1,45 @@
 ---
-title: CommandCode 全模型推理档位速查（2026-11-30）
-date: 2026-11-30
+title: CommandCode 全模型推理档位速查（2026-12-05）
+date: 2026-12-05
 ---
 
-> CLI 1.93.5 / 105 款模型的推理档位、上下文与网关价。数据抓取日 **2026-11-30**。
+> 网关 111 / CLI 1.94.0 目录 107 款模型的推理档位、上下文与网关价。数据抓取日 **2026-12-05**。
 
 [← 返回「模型情报」合集](/model-intel/)
 
 ---
 
-> 覆盖 **command-code 网关 Provider API 105 个端点** 与 **CLI 1.93.5 官方目录 105 款**（抓取日 **2026-11-30**）。
-> ✅ **档位唯一口径 = CLI 包内 `models.md`**：在线 Provider API 只返回 ID / `context_length` / `supported_endpoints`，**不含价格与推理档位**。
-> ✅ **两源完全收敛**：网关 API **105 款 = CLI 1.93.5 目录 105 款，差集 0**，逐 ID 一致，可任选一源。
+> 覆盖 **command-code 网关 Provider API 111 个端点** 与 **CLI 1.94.0 官方目录 107 款**（抓取日 **2026-12-05**）。**本期首次出现两源分叉**：网关多出 4 款未入 CLI 的新模型。
+> ✅ **档位唯一口径 = CLI 包内 `models.md`**：在线 Provider API 只返回 ID / `context_length` / `supported_endpoints`，**不含价格与推理档位**；**网关新增的 4 款无 CLI 档位数据**，只能从 GOAT 页读价格与额度。
 > **档位说明**：① `deepseek/*` 全线含 **`off`**（可关闭思考）；② `claude-*` / `gpt-*` 多为五档 `low, medium, high, xhigh, max`；③ `Qwen 3.8` 系为 `low, medium, xhigh`（**无 high**）；④ `zai-org/GLM-5.2` 仅 `high, max` 两档。
-> 本文档为**当前状态速查**：档位、价格、套餐门槛全部取自 `command-code` **CLI 1.93.5** 包内官方目录与 Provider API（2026-11-30 抓取），不含历史版本对照。
+> 本文档为**当前状态速查**：CLI 107 款的档位/价格取自 **CLI 1.94.0**；网关独有的 4 款单列于第四节。
 
 ## 数据源与刷新方法
 
 | 数据 | 来源 | 说明 |
 |---|---|---|
-| 在线模型全名单（**105**） | `GET https://api.commandcode.ai/provider/v1/models` | 官方 Provider API，**2026-11-30 匿名抓取**；返回字段含 `context_length` / `supported_endpoints`，**不含价格与推理档位**；**与 CLI 1.93.5 目录逐 ID 一致，差集 0** |
-| 推理能力 / 可选档位 / 网关价 / 套餐下限（**权威**） | `npm pack command-code@latest` → `package/dist/bundled/command-code-knowledge/reference/models.md` | CLI 官方模型目录，含 Id / Name / Context / **Efforts** / $每1M / **Min plan** / Best for；**版本 1.93.5，共 105 款（19,175 字节 / 145 行）**；其中 **78 款有档位、27 款为 `—`** |
-| 退役公告 | 同上 → `package/CHANGELOG.md` | 仅作辅助；**1.93.5 包内 CHANGELOG 已不再逐条保留早期模型的增删记录**，不得据版本号倒推上架时间 |
-| 档位口径（快照，已过时） | [`pi-commandcode-provider`](https://www.npmjs.com/package/pi-commandcode-provider) | 由旧版 CLI 生成的静态快照；滞后于 CLI，仅作对照，**禁止作为档位依据** |
+| 在线模型全名单（**111**） | `GET https://api.commandcode.ai/provider/v1/models` | 官方 Provider API，**2026-12-05 匿名抓取**；含 `context_length` / `supported_endpoints`，**不含价格与推理档位** |
+| 推理能力 / 可选档位 / 网关价 / 套餐下限（**权威**） | `npm pack command-code@latest` → `package/dist/bundled/command-code-knowledge/reference/models.md` | **版本 1.94.0，共 107 款（19,634 字节 / 151 行）**；其中 **80 款有档位、27 款为 `—`** |
+| 网关独有 4 款 | Provider API + `commandcode.ai/docs/plans/goat` | `minimax/minimax-m4`、`reflection/beam-contributor:free`、`subquadratic/subq-savant-1.4`、`thinkingmachines/inkling-2-small`；**CLI 目录尚未收录** |
+| 退役公告 | `CHANGELOG.md` | 1.94.0 包内 CHANGELOG（3,846 行）已不逐条保留早期增删，**不得据版本号倒推上架时间** |
 
-**刷新方法**：重新执行
+**刷新方法**：
 ```bash
-curl -s https://api.commandcode.ai/provider/v1/models          # 在线全模型名单（11-30 = 105 个 ID）
-npm view command-code version                                   # CLI 最新版（11-30 = 1.93.5）
-```
-```bash
-mkdir -p /tmp/cc && cd /tmp/cc && npm pack command-code@latest >/dev/null 2>&1
+curl -s https://api.commandcode.ai/provider/v1/models          # 在线全模型名单（12-05 = 111）
+npm view command-code version                                   # CLI 最新版（12-05 = 1.94.0）
+mkdir -p /tmp/cc && cd /tmp/cc && npm pack command-code@latest --silent >/dev/null 2>&1
 tar xzOf command-code-*.tgz package/dist/bundled/command-code-knowledge/reference/models.md > m.md
 tar xzOf command-code-*.tgz package/CHANGELOG.md > c.md
 ```
-> ⚠️ **沙箱注意**：包体约 4.3 MB（1.93.5 实测 4,339,766 字节），**禁止 `tar xzf` 全量解压**（会报「设备上没有空间」）；必须用 `tar xzOf <tgz> <包内路径>` 直接流式取单个文件。
+> ⚠️ 包体约 4.34 MB（1.94.0 实测 4,355,161 字节），**禁止 `tar xzf` 全量解压**；必须 `tar xzOf` 流式取单文件。
 
-**新模型核实要求**：先 diff Provider API 全名单与本文表内条目，新增端点**直接读 CLI 包内 `models.md` 取档位与价格**；**禁止按同族模型外推**。未列入档位列的模型不代表不推理——见第二节「自动档」。
+**新模型核实要求**：先 diff Provider API 与本文表内条目，新增端点优先读 CLI `models.md`；**CLI 未收录的，只能引用 GOAT 页并标注"档位未公布"**，禁止按同族外推。
 
 ---
 
-## 一、支持可选推理档位（78 个）
+## 一、支持可选推理档位（CLI 80 个）
 
-档位值即网关上 `reasoning_effort` 参数接受的拼写（恒等直译）。**价格为 CLI 目录公开的 input/output · cache read（每 1M tokens）**。
+档位值即网关上 `reasoning_effort` 参数接受的拼写。**价格为 CLI 目录公开的 input/output · cache read（每 1M tokens）**。
 
 | 模型 ID | 名称 | 上下文 | 可选推理档位 | 价格（in/out · cache） | Min plan |
 |---|---|---|---|---|---|
@@ -57,6 +54,7 @@ tar xzOf command-code-*.tgz package/CHANGELOG.md > c.md
 | `moonshotai/Kimi-K3` | Kimi K3 | 1M | low, high, max | $3/$15 · cache $0.3 | Go and above |
 | `z-ai/glm-5.3-flash` | GLM-5.3 Flash | 1.05M | low, high, max | $0.15/$0.5 · cache $0.03 | Go and above |
 | `z-ai/glm-5.3-flashx` | GLM-5.3 FlashX | 1M | low, high, max | $0.37/$1.25 · cache $0.075 | Go and above |
+| `zai-org/GLM-5.4` | GLM-5.4 | 1M | low, high, max | $1.4/$4.4 · cache $0.26 | GOAT and above |
 | `zai-org/GLM-5.3` | GLM-5.3 | 1M | low, high, max | $1.4/$4.4 · cache $0.26 | Go and above |
 | `zai-org/GLM-5.2` | GLM-5.2 | 1M | high, max | $1.4/$4.4 · cache $0.26 | Go and above |
 | `minimax/minimax-m3.1-flash` | MiniMax M3.1 Flash | 1M | low, medium, high, xhigh, max | $0.15/$0.6 · cache $0.015 | Go and above |
@@ -68,7 +66,7 @@ tar xzOf command-code-*.tgz package/CHANGELOG.md > c.md
 | `Qwen/Qwen3.8-Max` | Qwen 3.8 Max | 1M | low, medium, xhigh | $2/$6 · cache $0.25 (write $2.5) | Go and above |
 | `Qwen/Qwen3.8-27B` | Qwen 3.8 27B | 262K | low, medium, xhigh | $0.4/$3 · cache $0.04 | Go and above |
 | `Qwen/Qwen3.8-Flash` | Qwen 3.8 Flash | 1M | low, medium, xhigh | $0.16/$0.47 · cache $0.016 | Go and above |
-| `stepfun/Step-5-Preview` | Step 5 Preview | 1M | low, medium, high | $1/$2.7 · cache $0.05 | Go and above |
+| `stepfun/Step-5` | Step 5 | 1M | low, medium, high, xhigh, max | $1/$2.7 · cache $0.1 | GOAT and above |
 | `tencent/hy4` | Tencent Hy4 | 1.02M | low, medium, high | $0.834/$2.501 · cache $0.042 | Go and above |
 | `tencent/hy4-flash` | Tencent Hy4 Flash | 1.02M | off, high | $0.07/$0.281 · cache $0.003 | Go and above |
 | `tencent/hy4-preview` | Tencent Hy4 Preview | 1.05M | low, medium, high | $0.834/$2.501 · cache $0.042 | Go and above |
@@ -124,10 +122,11 @@ tar xzOf command-code-*.tgz package/CHANGELOG.md > c.md
 | `xai/grok-4.5` | Grok 4.5 | 500K | low, medium, high | $2/$6 · cache $0.5 | Go and above |
 | `xai/grok-4.6` | Grok 4.6 | 500K | low, medium, high, xhigh | $2/$6 · cache $0.5 | GOAT and above |
 | `xai/grok-4.7` | Grok 4.7 | 500K | low, medium, high, xhigh | $2/$6 · cache $0.5 | GOAT and above |
+| `amazon/ergo-1.0` | Ergo 1.0 | 1.05M | low, medium, high, xhigh, max | $1/$3 · cache $0.03 (write $1.25) | Go and above |
 
-## 二、会推理、深度由 CommandCode 自动选择（27 个）
+## 二、会推理、深度由 CommandCode 自动选择（CLI 27 个）
 
-模型支持推理，但官方 CLI catalog **未公布可选档位**（`Efforts` 列为 `—`），不发送 `reasoning_effort`（发送反而会被网关拒绝）。
+模型支持推理，但 CLI catalog **未公布可选档位**（`Efforts` 为 `—`），不发送 `reasoning_effort`。
 
 | 模型 ID | 名称 | 上下文 | 可选推理档位 | 价格（in/out · cache） | Min plan |
 |---|---|---|---|---|---|
@@ -159,74 +158,82 @@ tar xzOf command-code-*.tgz package/CHANGELOG.md > c.md
 | `recursive/flint-v1.0:free` | Flint | 262K | _自动（官方未公布档位）_ | $0/$0 · cache $0 | Go and above |
 | `claude-haiku-4-5-20251001` | Claude Haiku 4.5 | 200K | _自动（官方未公布档位）_ | $1/$5 · cache $0.1 (write $1.25) | Pro and above |
 
-> 计数核对：**78 + 27 = 105**，与 CLI **1.93.5** 官方目录 105 款一致（`Efforts` 列非 `—` 者 78 款、为 `—` 者 27 款）；**Provider API 实测 105 个 ID，与目录逐 ID 一致（差集 0）**。
-> **目录组成**：105 款中含 `thinkingmachines/inkling-2-mini`（1.05M、$0.075/$0.30、五档含 `off`）；其余为既有 ID。
+> 计数核对：**80 + 27 = 107**（CLI 1.94.0）；**网关 API 111 = CLI 107 + 4 款未入目录**。
 
 ## 三、免费 / 零消耗端点
 
-| 端点 | 名称 | 上下文 | 可选档位 | 免费机制 | Deals 说明 |
-|---|---|---|---|---|---|
-| `stealth/glyph-cluster:free` | Glyph Cluster | 256K | low, medium, high, xhigh | 全部请求零消耗 | 每日上限 1,000 次请求「while the stealth preview lasts」 |
-| `recursive/flint-v1.0:free` | Flint | 262K | _自动（未公布档位）_ | 全部请求零消耗 | 每日上限 1,000 次请求「while the free tier lasts」 |
+| 端点 | 名称 | 上下文 | 可选档位 | 免费机制 |
+|---|---|---|---|---|
+| `stealth/glyph-cluster:free` | Glyph Cluster | 256K | low, medium, high, xhigh | 每日 1,000 次，while the stealth preview lasts |
+| `recursive/flint-v1.1:free` | Flint 1.1 | 262K | _自动（未公布档位）_ | 每日 1,000 次，while the free tier lasts |
+| `reflection/beam-contributor:free` | Beam 1.0 Contributor | 1M | _未公布（CLI 未收录）_ | 每日 1,000 次，训练换免费 |
 
-> **当前在线免费端点共 2 款**，与 GOAT 页头 `Free 2` 一致。⚠️ **已退出（勿写进配置）**：`minimax/minimax-m3.1-flash:free`、`ornith/ornith-1.5-122b:free`、`stealth/cat-jam:free`、`stealth/pixel-canary`、`stealth/space-bunny-alpha`、`inclusionai/ling-3.0-flash-sante:free`、`inclusionai/ling-3.1-flash:free`（已转付费）。
-> ⚠️ **Kimi K2 系列下线预告**：Kimi 官方定价页明示 **K2 系列将于 2026 年 12 月底下线**；CommandCode 目录内的 `Kimi-K2.7-Code` / `-Highspeed` / `Kimi-K2.6` / `Kimi-K2.5` 均属该系列，**长期配置应迁移至 K3 / K3.1 Pro**。
-> ⚠️ **GLM-5.4 尚未进入 CommandCode**：智谱官方文档已上线 GLM-5.4（1M / 128K 输出，仅 GLM Coding Plan 用户可用，API 待安全评估），**CC 目录与网关均无该 ID**。
+> **当前免费端点共 3 款**，与 GOAT 页头 `Free 3` 一致。⚠️ **已退出**：`flint-v1.0:free`（升级为 v1.1）、`minimax/minimax-m3.1-flash:free`、`ornith/ornith-1.5-122b:free`、`stealth/cat-jam:free`、`stealth/pixel-canary`、`stealth/space-bunny-alpha`、`inclusionai/ling-3.0-flash-sante:free`、`inclusionai/ling-3.1-flash:free`（转付费）。
+> ⚠️ **Kimi K2 系列 12 月底下线**：CLI 仍含 `Kimi-K2.7-Code` / `-Highspeed` / `Kimi-K2.6` / `Kimi-K2.5`；Go 侧已移除 K2.7，长期配置应迁移至 K3 / K3.1 Pro。
 
-## 四、套餐矩阵与 API（2026-11-30 复核）
+## 四、网关独有 4 款（CLI 1.94.0 未收录）
+
+> 以下 ID 在 Provider API 可调用，但 **CLI 目录无条目、无 Efforts**；价格与月额度取自 GOAT 页，**推理档位标"未公布"**。
+
+| 模型 ID | 名称 | 上下文 | 推理档位 | 价格（in/out · cache） | GOAT 月额度 | 5h 请求 |
+|---|---|---|---|---:|---:|---:|
+| `minimax/minimax-m4` | MiniMax M4 | 1M | 未公布（CLI 未收录） | $0.80 / $3.10 / $0.05 | $20 | 1,130 |
+| `reflection/beam-contributor:free` | Beam 1.0 Contributor | 1M | 未公布（CLI 未收录） | Free | 免费 | ∞ |
+| `subquadratic/subq-savant-1.4` | SubQ Savant 1.4 | **4.2M** | 未公布（CLI 未收录） | $0.10 / $0.50 / $0.01 | $15 | 4,410 |
+| `thinkingmachines/inkling-2-small` | Inkling 2 Small | 1M | 未公布（CLI 未收录） | $0.30 / $1.00 / $0.03 | $20 | 2,060 |
+
+> ⚠️ **`subq-savant-1.4` 的 4.2M 上下文是全目录最长**；其档位/价格为 GOAT 页口径，CLI 一旦收录应以 `models.md` 为准。
+
+## 五、套餐矩阵与 API（2026-12-05）
 
 **Provider API 三协议齐备**（`https://api.commandcode.ai/provider/v1/`）：
 
 | 端点 | 协议 | 说明 |
 |---|---|---|
 | `/v1/chat/completions` | OpenAI Chat Completions | 通用兼容 |
-| `/v1/responses` | OpenAI Responses | 自 CLI 1.55.0 起支持；**与 OpenCode Go 的套餐 API 协议能力一致** |
+| `/v1/responses` | OpenAI Responses | 与 OpenCode Go 协议能力一致 |
 | `/v1/messages` | Anthropic Messages | Claude 系与 Qwen / MiniMax 等 |
-| `/v1/models` | 目录 | **11-30 返回 105 个 ID**（CLI 1.93.5 目录 105 款，**逐 ID 一致、差集 0**） |
+| `/v1/models` | 目录 | **12-05 返回 111 个 ID**（CLI 1.94.0 目录 107 款） |
 
-**套餐矩阵（官方 Pricing & Limits 页，2026-11-30）**：
-
-| 套餐 | 月费 | 月额度 | 5 小时窗口 | 每周窗口 | 官方请求量估算 | 最低可用模型层级 |
+| 套餐 | 月费 | 月额度 | 5 小时 | 每周 | 估算请求 | 最低模型层级 |
 |---|---|---|---|---|---|---|
-| **Go** | $1 | $10 credits | **$2** | **$5** | ~9K | Go（全部开源模型 + 部分 premium，逐模型额度） |
-| **GOAT** | $10 | **Up to $100 usage** | **Up to $20** | **Up to $50** | ~75K | + GPT-5.6 Sol、Gemini 3.7/3.8 Flash、Muse Spark 1.2/1.3、Grok 4.6/4.7、Claude Sonnet 5.5 / Haiku 5.5 |
-| **Pro** | $20 | **Up to $110 usage** | **Up to $22** | **Up to $55** | ~100K | + Claude Sonnet、GPT-5.4/5.5、Gemini 3.5/3.6 系、GPT-6 Sol、Gemini 4 Argon |
-| **Max 10×** | $100 | $150 credits（premium $100 / standard $150 双池） | $45 | $90 | ~230K | + Claude Opus/Fable、GPT-6 Astra、GPT-6.1 Sol、Fugu Ultra、Muse Wonder |
-| **Max 20×** | $200 | $300 credits（premium $200 / standard $300） | $90 | $180 | ~370K | 同上 |
-| **Team Pro** | $40 | $40 credits | $12 | $24 | ~35K | 团队级共享池 |
-| **Provider** | $15 | 按量付费（无月额度） | — | — | — | 全目录（Provider API 通道） |
-| **Enterprise** | **$5,000+** | Custom | Custom | Custom | Custom | 自有基础设施部署；**不受滚动窗口约束** |
+| **Go** | $1 | $10 credits | $2 | $5 | ~9K | Go |
+| **GOAT** | $10 | **Up to $100** | **Up to $20** | **Up to $50** | ~75K | + GPT-5.6 Sol、Gemini 3.7/3.8 Flash、Muse、Grok 4.6/4.7、Sonnet 5.5 / Haiku 5.5 |
+| **Pro** | $20 | **Up to $110** | $22 | $55 | ~100K | + Claude Sonnet、GPT-5.4/5.5、Gemini 3.5/3.6、GPT-6 Sol、Gemini 4 Argon |
+| **Max 10×** | $100 | $150（premium $100 / standard $150） | $45 | $90 | ~230K | + Opus/Fable、GPT-6 Astra、GPT-6.1 Sol、Fugu、Muse Wonder |
+| **Max 20×** | $200 | $300（premium $200 / standard $300） | $90 | $180 | ~370K | 同上 |
+| **Team Pro** | $40 | $40 credits | $12 | $24 | ~35K | 团队共享 |
+| **Provider** | $15 | PAYG | — | — | — | 全目录 |
+| **Enterprise** | $5,000+ | Custom | Custom | Custom | Custom | 不受滚动窗口约束 |
 
-> **额度机制原文要点**：① 限额以 **credit value 计量，不是请求数**（"Limits are measured in credit value, not request count"）；② 两个滚动窗口从**首次使用起滚动**，非固定时钟；③ **滚动窗口只约束套餐内月度 credits**——按需（on-demand）credits 任何套餐都不受节流，免费/纯余额用量与 Enterprise 池也无窗口上限；④ 达窗口后可继续走按需 credits 或等窗口重置，**不会被硬停**；⑤ 超出额度后可在 Studio > Billing 按模型成本补买 credits，**credits 永不过期、可结转**。
+> **额度机制**：① 以 **credit value** 计量；② 5h / 周窗口从**首次使用**起滚；③ 窗口只约束套餐内月度 credits，按需 credits 不受节流；④ 超出可补买 credits，**永不过期**。
 
-> **Deals（Pricing & Limits 页 Deals 小节实列 8 条）**：
-> **免费 2 条**：① `glyph-cluster:free`（**每日最多 1,000 次**，while the stealth preview lasts）；② `flint-v1.0:free`（**每日最多 1,000 次**，while the free tier lasts）——两者请求**不消耗额度**。
-> **提额 6 条**：`deepseek-v4.1-flash`（**$10 Go / $100 GOAT / $110 Pro**）、`glm-5.3-flash`（**同上前三档，while capacity lasts**）、`ling-3.1-flash`（**$100 GOAT / $110 Pro**）、`ling-3.1-flash-1019`（**$100 GOAT / $110 Pro**）、`glm-5.3`（**$10 Go / $70 GOAT / $80 Pro**）、`minimax-m3`（**2× usage**）。
-> ⚠️ **Deals 计数两页不一致**：GOAT 档位文档页头写 **Deals 3 / Free 2**，Pricing & Limits 页实列 **8 条**。**引用时须写明页源**，不可混用。
+> **Deals（页头 4 / Pricing & Limits 实列 9 条）**：
+> **提额 6 条**：`deepseek-v4.1-flash`（$10 Go / **$100 GOAT** / $110 Pro）、`glm-5.3-flash`（同左）、`ling-3.1-flash`（$100 GOAT / $110 Pro）、`ling-3.1-flash-1019`（$100 GOAT / $110 Pro）、`glm-5.3`（$10 Go / $70 GOAT / $80 Pro）、`minimax-m3`（**2× usage**）。
+> **免费 3 条**：`glyph-cluster:free`、`flint-v1.1:free`、`beam-contributor:free`（各 **1,000 次/日**）。
+> ⚠️ **徽章数 4 ≠ 条目数 9**，引用须写页源。
 
-> **地理限制（官方 Geo model limits 表）**：**GPT-5.6 Luna（OpenAI）与 Gemini 3.7 / 3.8 Flash（Google）在中国大陆不可用**；被屏蔽时该模型对该区域不可调用，套餐内其余模型不受影响。
-> **思考强度调节**：内置 `/effort [level]` + 全局 `effort` / 逐模型 `reasoningEffort`（low→max，**按模型支持**；不支持时提示 "effort isn't supported for that model"）。
-> **Provider API 访问**：除 Command Code Go 计划外全部计划有 API 访问（Go 用 Key 调 Provider API 返回 403 `upgrade_required`）；Provider 套餐 $15/月 + **$1.01 卡费** PAYG 无加价、Deals 自动应用；模型命名 `provider/model-slug`（Claude 系无前缀）；流式 usage 自动回传；错误码含 403 `upgrade_required` 与 422 `cmd_zdr_no_providers`。
+> **地理限制**：GPT-5.6 Luna、Gemini 3.7 / 3.8 Flash 在中国大陆不可用。
+> **思考强度**：`/effort [level]` + `reasoningEffort`，按模型支持。
+> **Provider API**：除 Go 计划外均可访问；Provider $15/月 + $1.01 卡费；403 `upgrade_required`、422 `cmd_zdr_no_providers`。
 
-## 五、逐模型月额度（GOAT 计划页，2026-11-30）
+## 六、逐模型月额度（GOAT 计划页，2026-12-05）
 
-> 单位美元，三张表合计 68 条；**逐模型额度共享同一套餐池，不可相加**。本表与上一节「Deals」的区别：Deals 是临时加成，本表是页面标称额度（已含 Deals 后的现值）。
+> 单位美元；**逐模型额度共享同一套餐池，不可相加**。
 
 | 月额度 | 模型 |
 |---|---|
 | **$100** | DeepSeek V4.1 Flash (latest)、GLM-5.3 Flash、Ling 3.1 Flash、Ling 3.1 Flash 1019 |
 | **$70** | GLM-5.2、Tencent Hy3、Qwen 3.8 27B、GLM-5.3 |
-| **$60** | DeepSeek V4 Flash (latest)、DeepSeek V4.1 Flash Fast (latest)、Kimi K2.7 Code |
+| **$60** | DeepSeek V4 Flash、DeepSeek V4.1 Flash Fast、Kimi K2.7 Code |
 | **$50** | LongCat 2.0 |
 | **$47** | MiniMax M3 |
 | **$40** | Gemini 3.8 Flash、Gemini 3.7 Flash |
 | **$33** | Qwen 3.7 Max、Qwen 3.7 Plus、Qwen 3.6 Plus |
-| **$20** | GPT-5.6 Sol、GPT-5.6 Luna、Qwen 3.8 Max、DeepSeek V4 Pro (latest)、Kimi K3.1 Pro、Kimi K3、Mistral Large 4、GPT-6 Luna、Qwen 3.8 Omni Flash、Qwen 3.8 Max Prime、Qwen 3.8 Max 0902、Tencent Hy4 Preview、Tencent Hy4、MiniMax M3.1 Flash、Ornith 1.5 122B、Qwen 3.8 Flash、GLM-5.3 FlashX、DeepSeek V4 Flash Vision (exp)、DeepSeek V4 Flash Fast、DeepSeek V4.1 Flash Ultrafast、Muse Ember、Muse Spark 1.3 / 1.2 / Open、Muse Spark 1.3 / 1.2 Contributor、Kimi K2.7 Code HighSpeed、Grok 4.5 / 4.6 / 4.7、GLM-5.2 Fast、Inkling / Inkling Small、MiMo V2.6 Pro / Flash、Step 5 Preview、Step 3.7 / 3.5 Flash、Nemotron 3 Ultra / 3.5 Super VL、Jev / Jev 1.14.0、Claude Haiku 5.5 |
-| **$15** | Qwen 4 Max、Tencent Hy4 Flash、Inkling 2 Mini |
+| **$20** | GPT-5.6 Sol / Luna、Qwen 3.8 Max、DeepSeek V4 Pro、Kimi K3.1 Pro / K3、Mistral Large 4、**Ergo 1.0**、GPT-6 Luna、**MiniMax M4**、Qwen 3.8 Omni Flash / Max Prime / Max 0902、Tencent Hy4 Preview / Hy4、MiniMax M3.1 Flash、Ornith 1.5 122B、Qwen 3.8 Flash、GLM-5.3 FlashX、DeepSeek V4 Flash Vision / Fast / V4.1 Ultrafast、Muse Ember、Muse Spark 1.3 / 1.2 / Open / Contributor、Kimi K2.7 Code HighSpeed、Grok 4.5 / 4.6 / 4.7、GLM-5.2 Fast、**Inkling 2 Small**、Inkling / Inkling Small、MiMo V2.6 Pro / Flash、**Step 5**、Step 3.7 / 3.5 Flash、Nemotron 3 Ultra / 3.5 Super VL、Jev / Jev 1.14.0、Claude Haiku 5.5 |
+| **$15** | Qwen 4 Max、Tencent Hy4 Flash、Inkling 2 Mini、**GLM-5.4**、**SubQ Savant 1.4** |
 | **$10** | Claude Sonnet 5.5 |
 
-> ⚠️ **DeepSeek 系分时价（GOAT 页内嵌 `timeOfDay` 字段）**：`DeepSeek V4.1 Flash (latest)`、`DeepSeek V4 Flash (latest)`、`DeepSeek V4 Flash Vision (exp)` 均为 **off-peak $0.15/$0.60，peak $0.30/$1.20（01–04 & 06–10 UTC，周一至周五，7h/day，17h/day 为 off-peak）**；`DeepSeek V4 Pro (latest)` 为 **off-peak $0.66/$1.98，peak $1.32/$3.96**（同一窗口）。**额度表内价均为 off-peak 标价**。
+> ⚠️ **DeepSeek 分时价**：`DeepSeek V4.1 Flash` / `V4 Flash` / `Vision (exp)` 为 off-peak $0.15/$0.60、peak $0.30/$1.20（01–04 & 06–10 UTC，周一至五）；`V4 Pro` off-peak $0.66/$1.98、peak $1.32/$3.96。**额度表内为 off-peak 标价**。
 
-> **页头计数（11-30 实测，四套并存）**：GOAT 档位页 `/docs/plans/goat` = **GOAT plan 76 / All plans 107 / Deals 3 / Free 2**；Pricing & Limits 页 `/docs/resources/pricing-limits` 的 Deals 小节实列 **8 条**；**网关 API 105 = CLI 1.93.5 目录 105（差集 0）**。**四个数字互不相同，引用时必须标来源页/源**——`All plans 107` 含 Go 及以上套餐的重复计项，不等于在线端点数。
-
-> **收录与退役口径**：**1.93.5 包内 CHANGELOG（3,831 行）只记功能与修复行**，`Kimi K3.1 Pro`、`GPT-6.1 Terra`、`ornith-1.5-122b`、`ling-3.1-flash-1019` 等均无增删条目——**版本号不可倒推上架时间**，一律以 `models.md` 实际存在为准。目录现含 `thinkingmachines/inkling-2-mini`；版本号与模型增删无关。
+> **页头计数（12-05）**：`/docs/plans/goat` = **GOAT plan 82 / All plans 113 / Deals 4 / Free 3**；Pricing & Limits 页 Deals 实列 **9 条**；**网关 API 111 / CLI 1.94.0 目录 107（差 4 款）**。四个数字互不相同，引用须标源。
