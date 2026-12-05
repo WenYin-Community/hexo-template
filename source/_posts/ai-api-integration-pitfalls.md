@@ -156,6 +156,23 @@ tags:
 
 顺带一条 Skill 的教训：给 Agent 用的工具 Skill 里**不要写死部署域名**，改成模板 + 动态路由按请求地址渲染；反代下要开 `TRUST_PROXY=1` 才能拼出 `https://`。以及「Agent 免传 Key」必须把 Key 配在服务端 `.env`——网页保存的 Key 只对网页生效，两者不是一套凭据。
 
+## 十三、语音 TTS：双 Provider 与渠道格式
+
+给聊天机器人加语音输出，接了两家 TTS：MiMo 和 Qwen-Audio-TTS。这一块的坑集中在「格式」和「渠道适配」上。
+
+**MiMo 的请求形态不是常见的 `input=文本`**：它把 `user` 当音色描述、`assistant` 当目标文本；`optimize_text_preview=true` 且省略 `assistant` 时，返回的是 `final_text_preview`（文本优化预览）而不是音频。四种调用实测都返回 **24 kHz 单声道 MP3**，时长从 2.24 秒到 30.88 秒不等。支持预置音色、风格指令、音色设计三种模式。
+
+**Qwen 的兼容接口不通**：`/audio/speech` 返回 404（无 body）、`/chat/completions` 返回 400 `invalid_parameter_error: url error`。最后改用独立的原生 `SpeechSynthesizer` 协议，Base URL 由配置传入，失败时不切换 Provider/Endpoint——**兼容接口不存在时，不要用猜路径的方式硬试**。
+
+渠道侧的问题更大：
+
+- **QQ 只认 WAV/OGG 的时长解析**：MP3 算不出时长就会被降级成「文件卡片」而不是语音条。解法是加一个纯 Go 的 MP3 CBR/VBR 解析器，只在时长 ≤60 秒时走 `file_type=3 + msg_type=7`；
+- **微信的语音条只接受 SILK**：按 `VoiceItem(type=3, encode_type=7)` 发 MP3，API 返回成功但客户端不渲染——典型的「假成功」。而 iLink 的 `voice_item` 只收 SILK，且语音上限 60 秒（实测 83.5 秒直接超限）。最后改成 MP3 文件附件，原生语音条没有交付；
+- **入站 `.amr` 其实是 SILK v3**：文件扩展名是 `.amr`、内容以 `#!SILK_V3` 开头，`file` 和 `ffprobe` 都判无效。不下载转码，改用平台 `asr_refer_text`，为空就回「没听清，再说一遍」；
+- **C2C 的 DTO 缺 ASR 字段**：botgo v0.2.1 的 `dto.MessageAttachment` 在群聊有 `voice_wav_url`/`asr_refer_text`，单聊没有——只能自己解析原始事件。
+
+还有一个产品层的小决定：意图判定（「讲个笑话」「唱个歌」「语音回复」）要显式实现「只发语音、不重复文字」，否则用户会同时收到两条消息。
+
 ## 总结
 
 对接第三方 AI 服务的核心经验：**把"文档契约"当作假设而非事实**——多路径兜底、打印原始响应片段、把模型能力探测做成独立层。同时应用侧自身的并发语义（session、槽位、重试去重）需要显式设计与实测，因为"连通"和"正确"完全是两回事。
