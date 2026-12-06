@@ -1,19 +1,19 @@
 ---
-title: OpenCode Go 定价、请求数与性价比测算（2026-12-05）
-date: 2026-12-05
+title: OpenCode Go 定价、请求数与性价比测算（2026-12-06）
+date: 2026-12-06
 ---
 
-> Go 内部价、请求数上限、峰谷时段与月等效价值测算。数据抓取日 **2026-12-05**。
+> Go 内部价、请求数上限、峰谷时段与月等效价值测算。数据抓取日 **2026-12-06**。
 
 [← 返回「模型情报」合集](/model-intel/)
 
 ---
 
-> 数据来源：**OpenCode Go 清单 API `GET https://opencode.ai/inference/go/v1/models`**（**首选权威源**，单次返回单价 / 三档月额度 / ZDR / 峰谷倍率 / 上下文，**无需登录**）、**Console Go 页 `opencode.ai/console/go`**（**公开页，HTTP 200**）、官方文档 opencode.ai/docs/go、**OpenCode Zen 清单 API（110 款）**、**CommandCode Provider API（111 端点）/ CLI 1.94.0 目录（107 款，首次分叉）**、**OpenRouter 模型与 endpoints API（目录 472 款）**、各厂商官方 API 定价页（DeepSeek / 智谱 / Kimi / 小米 / MiniMax 本轮实测）。
-> **折算汇率：1 美元 ≈ 6.7050 元人民币**（中国外汇交易中心 **2026-12-04 09:15** 中间价；12-05 为非交易日，取最近交易日。第三方 6.6806 / 6.6706）。
+> **数据抓取日期：2026-12-06**。数据来源：**OpenCode Go 清单 API `GET https://opencode.ai/inference/go/v1/models`**（**首选权威源**，单次返回单价 / 三档月额度 / ZDR / 峰谷倍率 / 上下文，**无需登录**）、**Console Go 页 `opencode.ai/console/go`**（**公开页，HTTP 200**）、官方文档 opencode.ai/docs/go、**OpenCode Zen 清单 API（110 款）**、**CommandCode Provider API（112 端点）/ CLI 1.94.0 目录（107 款，分叉 6 款）**、**OpenRouter 模型与 endpoints API（目录 464 款）**、各厂商官方 API 定价页（DeepSeek / 智谱 / Kimi / 小米 / MiniMax 2026-12-06 实测）。
+> **折算汇率：1 美元 ≈ 6.7050 元人民币**（中国外汇交易中心 **2026-12-04 09:15** 中间价；12-06 为非交易日，取最近交易日。第三方 6.6859 / 6.6706）。
 > **现行口径**：**三档订阅**——**Go $10/月**、**Go Plus $40/月**（Higher usage limits）、**Go Teams $20/成员/月**（逐模型额度 = Go + $5）。**三档 Token 单价完全相同**，仅月度额度上限不同。
 > 🔑 **额度语义**：**所有付费模型共用一个额度池**——官方原文 "share one allowance" / "Switching models draws from the same allowance"；Console 现表述「All Go models draw on the same limits」。逐模型 Monthly limit 是**"若把全部额度只花在这一个模型上"的分母**，**不可相加**。
-> **目录口径**：清单 API **37 个 ID** = **31 款文本（29 付费 + 2 免费）+ 3 款 decision + 3 款 embedding**；Console Limits 显示 **31 行文本**，**无残留**。
+> **目录口径**：清单 API **38 个 ID** = **32 款文本（29 付费 + 3 免费）+ 3 款 decision + 3 款 embedding**；Console Limits 显示 **32 行文本**，**无残留**。
 > **Plus 倍率**：**文本模型 2x / 3x / 4x 三档，上限即 4x**；**Teams 恒为 Go + $5**。**decision / embedding 例外**：Go $10 / Plus $40 / Teams $15。
 
 ---
@@ -48,7 +48,7 @@ date: 2026-12-05
 
 ---
 
-## 二、三档额度与倍率（29 款付费文本模型，12-05 API 实测）
+## 二、三档额度与倍率（29 款付费文本模型，12-06 API 实测）
 
 | 档位 | 月费 / 人 | 与 Go 的关系 | 加成逻辑 | 单位价值（vs Go） |
 |---|---|---|---|---|
@@ -63,7 +63,7 @@ date: 2026-12-05
 | **4x** | **18** | **1.00x（持平）** | **⚪ 单位成本等同 Go** | `deepseek-v4-pro`、`glm-5.4`、`grok-4.7`、`gpt-5.6-luna`、`gpt-6-luna`、`claude-haiku-5-5`、`kimi-k3`、`mimo-v2.6-pro`、`minimax-m4`、`step-5`、`qwen3.8-max`、`qwen4-max`、`gemini-4-argon`（$15→$60）、`minimax-m3.1-flash`（$20→$80）、`hy4-preview`（$30→$120）、`hy3`、`hy4`、`longcat-2.5`（$60→$240） |
 | **3x** | **4** | **1.33x（贵 33%）** | **⚠️ 单位成本上升** | `glm-5.3-flash`、`minimax-m3`、`qwen3.7-plus`（$60→$180）、`qwen3.8-flash`（$30→$90） |
 | **2x** | **7** | **2.00x（贵 100%）** | **🚫 最不划算** | **`glm-5.3`（$200→$400）**、**`deepseek-v4.1-flash`（$100→$200）**、**`hy4-flash`（$100→$200）**、`kimi-k3.1-pro`、`mimo-v2.6-flash`、`muse-spark-1.2/1.3-contributor`（$60→$120） |
-| 免费 | 2 | — | 三档 Unlimited | `beam-contributor`、`iceman-contributor-free` |
+| 免费 | 3 | — | 三档 Unlimited | `beam-contributor`、`iceman-contributor-free`、`subq-savant-1.4-free` |
 | **$10 档** | **6** | — | **Go $10 / Plus $40 / Teams $15** | 3 decision + 3 embedding |
 
 > 🔑 **Plus 的盈亏平衡点恰好是 4x**：Plus 月费为 Go 的 4 倍，**4x 持平、3x 贵 33%、2x 贵 100%**。**现行清单内没有 5x 及以上**。
@@ -117,7 +117,7 @@ date: 2026-12-05
 | `qwen3.8-max` | 162 | 405 | 810 | 647 | $15 / $60 | 1,000,000 |
 | `gemini-4-argon` | 142 | 355 | 710 | 566 | $15 / $60 | 1,048,576 |
 | `kimi-k3` | **98** | 245 | **490** | 392 | $15 / $60 | 1,048,576 |
-| `beam-contributor` / `iceman-contributor-free` | **∞** | ∞ | ∞ | ∞ | **免费** | — |
+| `beam-contributor` / `iceman-contributor-free` / `subq-savant-1.4-free` | **∞** | ∞ | ∞ | ∞ | **免费** | — |
 
 - **请求量天花板**：**`hy4-flash` 303,500 次/月** > `muse-spark` 226,500 > `deepseek-v4.1-flash` 216,500 > `mimo-v2.6-flash` 150,500；地板是 **`kimi-k3` 490 次/月**。
 - 🔑 **请求数只是 `月额度 ÷ 单次典型成本` 的结果**，与"便宜"无因果关系。
@@ -131,6 +131,7 @@ date: 2026-12-05
 |---|---:|---:|---:|---:|---:|---|
 | `beam-contributor` | Free | Free | Free | — | **∞** | 1M；训练、限地区、30 天留存 |
 | `iceman-contributor-free` | Free | Free | Free | — | **∞** | 262K；训练、Not ZDR |
+| `subq-savant-1.4-free` | Free | Free | Free | — | **∞** | 4.19M；不训练、Not ZDR |
 | `gpt-6-luna` | $0.10 | $0.50 | $0.01 | 30m $0.125 / 12h $0.25 | $15 | >272K：$0.20 / $0.75 / $0.02 |
 | `gpt-5.6-luna` | $0.20 | $1.20 | $0.02 | 30m $0.25 / 12h $0.50 | $15 | >272K：$0.40 / $1.80 / $0.04 |
 | `claude-haiku-5-5` | $0.10 | $0.50 | $0.01 | $0.125 | $15 | >100K：$0.50 / $2.50 / $0.05 |
@@ -205,7 +206,7 @@ date: 2026-12-05
 | `gemini-4-argon` | $15 | 710 | $0.021127 | **1.5x** | 反推 |
 | `kimi-k3` | $15 | 490 | $0.030612 | **1.5x** | 计算（1,050 / 76,500 / 300） |
 | 3 decision + 3 embedding | **$10** | — | — | **1.0x** | 按量等价 |
-| 2 款免费 | **∞** | ∞ | Free | **∞** | — |
+| 3 款免费 | **∞** | ∞ | Free | **∞** | — |
 
 > **峰谷注释**：DeepSeek 系按 **Off-Peak（空闲 / 周末）** 价测算；**工作日 Peak 时段（北京 9:00-12:00、14:00-18:00）单价 ×2**，同请求量额度消耗翻倍。
 > **反推说明**：`hy4-flash` / `hy4` / `minimax-m3.1-flash` / `claude-haiku-5-5` / `minimax-m4` / `qwen4-max` / `step-5` / `glm-5.4` / `gemini-4-argon` 未公布典型 token，单次成本按 `月额度 ÷ 月请求数` 反推。
@@ -231,7 +232,7 @@ date: 2026-12-05
 
 ---
 
-## 六、厂商官方 API 定价（每百万 Token，本轮实测）
+## 六、厂商官方 API 定价（每百万 Token，2026-12-06 实测）
 
 | 模型 | 输入 | 缓存读 | 输出 | 缓存写 | 上下文 | 备注 |
 |---|---:|---:|---:|---:|---|---|
@@ -269,7 +270,7 @@ date: 2026-12-05
 
 ---
 
-## 七、OpenRouter 渠道价（2026-12-05 endpoints 实测）
+## 七、OpenRouter 渠道价（2026-12-06 endpoints 实测）
 
 > 每百万 token 美元价；`disc` = `pricing.discount`（已是折后实付价，原价 = 折后 ÷ (1 − disc)）。**渠道数与最低位逐日变化，不可跨日沿用。**
 
@@ -298,7 +299,7 @@ date: 2026-12-05
 | stepfun/step-5 | 2 | $1.00（StepFun） | $2.70 | $0.10 |
 | amazon/ergo-1.0 | 13 | **$0.80** | **$2.50** | $0.027 |
 
-- **DeepSeek 渠道价本周大幅下探**：`deepseek-v4.1-flash` 三项均为 Baidu 折后价（disc 0.833），约 **官方空闲价的 1/3**；`deepseek-v4-pro` 的 Baidu disc 0.792、Relace 输入 $0.3415——**V4 Pro 首次出现"三项全面低于官方"的渠道组合**（缓存除外）。
+- **DeepSeek 渠道价整体低于官方**：`deepseek-v4.1-flash` 三项均为 Baidu 折后价（disc 0.833），约 **官方空闲价的 1/3**；`deepseek-v4-pro` 三项均为 Baidu 折后价（disc 0.852）——**V4 Pro 三项全面低于官方（缓存除外）**。
 - **`glm-5.3` 缓存最低降至 $0.03**（官方 ¥2 ≈ $0.298），输入/输出仍大幅低于官方。
 - **`minimax-m3.1-flash` 最低位回升**：$0.135/$0.54/$0.0135（Inferact 已退出，当前最低为 Wafer），约为官方五折。
 - **`hy4-flash` 渠道 4 家**：Tencent 直供折后 $0.05/$0.20/$0.003，**低于 Go 内部价 $0.07/$0.281**。
@@ -330,9 +331,9 @@ date: 2026-12-05
 
 ---
 
-## 九、关键发现（现行结论）
+## 九、现行结论
 
-1. **Go 目录 37 ID**：31 文本（29 付费 + 2 免费）+ 3 decision + 3 embedding；Console 31 行无残留。
+1. **Go 目录 38 ID**：32 文本（29 付费 + 3 免费）+ 3 decision + 3 embedding；Console 32 行无残留。
 2. **额度是"月度美元 + 比例窗口"**：5h 20%、周 50%、月 100%，**共享单池不可相加**。
 3. **Plus 上限 4x**：4x 18 款持平、3x 4 款贵 33%、2x 7 款贵 100%；**无 5x**。
 4. **Teams 是加数**：$15 档 0.67x，$200 档 0.51x。
@@ -340,9 +341,9 @@ date: 2026-12-05
 6. **`gemini-4-argon` 现为 $4/$20、$15 档、1.5x**。
 7. **`GLM-5.4` / `MiniMax M4` 进入 Go**：均为 $15 档、1.5x；GLM-5.4 官方价与 5.3 相同，MiniMax M4 官方 ¥5/¥20。
 8. **`step-5-preview` 更名 `step-5`**；价格/额度不变。
-9. **免费层仅 2 款**：`beam-contributor`、`iceman-contributor-free`，**均训练换免费**；`beam` 限地区、30 天留存。
+9. **免费层仅 3 款**：`beam-contributor`、`iceman-contributor-free`（训练换免费，`beam` 限地区、30 天留存）、`subq-savant-1.4-free`（**不训练**、Not ZDR、4.19M 上下文）。
 10. **Kimi K2 系列 12 月底下线**：Go 已移除 K2.7 Code；Zen / CC 仍保留。
-11. **OpenRouter 渠道价大幅下探**：DeepSeek V4.1 三项约为官方 1/3；V4 Pro 首次出现三项（除缓存）低于官方的组合。
+11. **OpenRouter 渠道价大幅下探**：DeepSeek V4.1 三项约为官方 1/3；**V4 Pro 三项均低于官方**（Baidu disc 0.852）。
 12. **Console 已清理残留**，但请求数估算仍可能与 API 单价不同步（`argon` 已同步 142 次）。
 
 ---

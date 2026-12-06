@@ -1,32 +1,32 @@
 ---
-title: CommandCode 全模型推理档位速查（2026-12-05）
-date: 2026-12-05
+title: CommandCode 全模型推理档位速查（2026-12-06）
+date: 2026-12-06
 ---
 
-> 网关 111 / CLI 1.94.0 目录 107 款模型的推理档位、上下文与网关价。数据抓取日 **2026-12-05**。
+> 网关 112 / CLI 1.94.0 目录 107 款模型的推理档位、上下文与网关价。数据抓取日 **2026-12-06**。
 
 [← 返回「模型情报」合集](/model-intel/)
 
 ---
 
-> 覆盖 **command-code 网关 Provider API 111 个端点** 与 **CLI 1.94.0 官方目录 107 款**（抓取日 **2026-12-05**）。**本期首次出现两源分叉**：网关多出 4 款未入 CLI 的新模型。
-> ✅ **档位唯一口径 = CLI 包内 `models.md`**：在线 Provider API 只返回 ID / `context_length` / `supported_endpoints`，**不含价格与推理档位**；**网关新增的 4 款无 CLI 档位数据**，只能从 GOAT 页读价格与额度。
+> 覆盖 **command-code 网关 Provider API 112 个端点** 与 **CLI 1.94.0 官方目录 107 款**（抓取日 **2026-12-06**）。**两源持续分叉**：网关多出 6 款未入 CLI 的新模型，CLI 另有 1 款（`flint-v1.0:free`）已退出网关。
+> ✅ **档位唯一口径 = CLI 包内 `models.md`**：在线 Provider API 只返回 ID / `context_length` / `supported_endpoints`，**不含价格与推理档位**；**网关独有的 6 款无 CLI 档位数据**，只能从 GOAT 页读价格与额度。
 > **档位说明**：① `deepseek/*` 全线含 **`off`**（可关闭思考）；② `claude-*` / `gpt-*` 多为五档 `low, medium, high, xhigh, max`；③ `Qwen 3.8` 系为 `low, medium, xhigh`（**无 high**）；④ `zai-org/GLM-5.2` 仅 `high, max` 两档。
-> 本文档为**当前状态速查**：CLI 107 款的档位/价格取自 **CLI 1.94.0**；网关独有的 4 款单列于第四节。
+> 本文档为**当前状态速查**：CLI 107 款的档位/价格取自 **CLI 1.94.0**；网关独有的 6 款单列于第四节。
 
 ## 数据源与刷新方法
 
 | 数据 | 来源 | 说明 |
 |---|---|---|
-| 在线模型全名单（**111**） | `GET https://api.commandcode.ai/provider/v1/models` | 官方 Provider API，**2026-12-05 匿名抓取**；含 `context_length` / `supported_endpoints`，**不含价格与推理档位** |
+| 在线模型全名单（**112**） | `GET https://api.commandcode.ai/provider/v1/models` | 官方 Provider API，**2026-12-06 匿名抓取**；含 `context_length` / `supported_endpoints`，**不含价格与推理档位** |
 | 推理能力 / 可选档位 / 网关价 / 套餐下限（**权威**） | `npm pack command-code@latest` → `package/dist/bundled/command-code-knowledge/reference/models.md` | **版本 1.94.0，共 107 款（19,634 字节 / 151 行）**；其中 **80 款有档位、27 款为 `—`** |
-| 网关独有 4 款 | Provider API + `commandcode.ai/docs/plans/goat` | `minimax/minimax-m4`、`reflection/beam-contributor:free`、`subquadratic/subq-savant-1.4`、`thinkingmachines/inkling-2-small`；**CLI 目录尚未收录** |
+| 网关独有 6 款 | Provider API + `commandcode.ai/docs/plans/goat` | `minimax/minimax-m4`、`recursive/flint-v1.1:free`、`reflection/beam-contributor:free`、`stealth/tinsel-alpha:free`、`subquadratic/subq-savant-1.4`、`thinkingmachines/inkling-2-small`；**CLI 目录尚未收录** |
 | 退役公告 | `CHANGELOG.md` | 1.94.0 包内 CHANGELOG（3,846 行）已不逐条保留早期增删，**不得据版本号倒推上架时间** |
 
 **刷新方法**：
 ```bash
-curl -s https://api.commandcode.ai/provider/v1/models          # 在线全模型名单（12-05 = 111）
-npm view command-code version                                   # CLI 最新版（12-05 = 1.94.0）
+curl -s https://api.commandcode.ai/provider/v1/models          # 在线全模型名单（12-06 = 112）
+npm view command-code version                                   # CLI 最新版（12-06 = 1.94.0）
 mkdir -p /tmp/cc && cd /tmp/cc && npm pack command-code@latest --silent >/dev/null 2>&1
 tar xzOf command-code-*.tgz package/dist/bundled/command-code-knowledge/reference/models.md > m.md
 tar xzOf command-code-*.tgz package/CHANGELOG.md > c.md
@@ -155,36 +155,40 @@ tar xzOf command-code-*.tgz package/CHANGELOG.md > c.md
 | `nvidia/nemotron-3-ultra-550b-a55b` | Nemotron 3 Ultra | 1M | _自动（官方未公布档位）_ | $0.6/$2.4 · cache $0.12 | Go and above |
 | `thinkingmachines/inkling` | Inkling | 256K | _自动（官方未公布档位）_ | $1/$4.05 · cache $0.17 | Go and above |
 | `thinkingmachines/inkling-small` | Inkling Small | 1M | _自动（官方未公布档位）_ | $0.5/$1.2 · cache $0.1 | Go and above |
-| `recursive/flint-v1.0:free` | Flint | 262K | _自动（官方未公布档位）_ | $0/$0 · cache $0 | Go and above |
+| `recursive/flint-v1.0:free` | Flint ⚠️ 网关已退出（升级 v1.1），CLI 目录残留 | 262K | _自动（官方未公布档位）_ | $0/$0 · cache $0 | Go and above |
 | `claude-haiku-4-5-20251001` | Claude Haiku 4.5 | 200K | _自动（官方未公布档位）_ | $1/$5 · cache $0.1 (write $1.25) | Pro and above |
 
-> 计数核对：**80 + 27 = 107**（CLI 1.94.0）；**网关 API 111 = CLI 107 + 4 款未入目录**。
+> 计数核对：**80 + 27 = 107**（CLI 1.94.0）；**网关 API 112 = 106 款共有 + 6 款网关独有**（CLI 的 `flint-v1.0:free` 已不在网关）。
 
 ## 三、免费 / 零消耗端点
 
 | 端点 | 名称 | 上下文 | 可选档位 | 免费机制 |
 |---|---|---|---|---|
-| `stealth/glyph-cluster:free` | Glyph Cluster | 256K | low, medium, high, xhigh | 每日 1,000 次，while the stealth preview lasts |
-| `recursive/flint-v1.1:free` | Flint 1.1 | 262K | _自动（未公布档位）_ | 每日 1,000 次，while the free tier lasts |
-| `reflection/beam-contributor:free` | Beam 1.0 Contributor | 1M | _未公布（CLI 未收录）_ | 每日 1,000 次，训练换免费 |
+| `stealth/glyph-cluster:free` | Glyph Cluster | 256K | low, medium, high, xhigh | 每日 1,000 次（午夜 UTC 重置），while the stealth preview lasts |
+| `stealth/tinsel-alpha:free` | Tinsel Alpha | 1M | _自动（未公布档位；支持 vision）_ | **无每日请求限制**（官方原文 "No daily request limit"），while the stealth preview lasts（2026-12-04 上架） |
+| `recursive/flint-v1.1:free` | Flint 1.1 | 262K | _自动（未公布档位）_ | 每日 1,000 次（午夜 UTC 重置），while the free tier lasts |
+| `reflection/beam-contributor:free` | Beam 1.0 Contributor | 1M | _未公布（CLI 未收录）_ | 每日 1,000 次（午夜 UTC 重置），训练换免费 |
 
-> **当前免费端点共 3 款**，与 GOAT 页头 `Free 3` 一致。⚠️ **已退出**：`flint-v1.0:free`（升级为 v1.1）、`minimax/minimax-m3.1-flash:free`、`ornith/ornith-1.5-122b:free`、`stealth/cat-jam:free`、`stealth/pixel-canary`、`stealth/space-bunny-alpha`、`inclusionai/ling-3.0-flash-sante:free`、`inclusionai/ling-3.1-flash:free`（转付费）。
+> **当前免费端点共 4 款**，与 GOAT 页头 `Free 4` 一致。⚠️ **已退出**：`flint-v1.0:free`（升级为 v1.1）、`minimax/minimax-m3.1-flash:free`、`ornith/ornith-1.5-122b:free`、`stealth/cat-jam:free`、`stealth/pixel-canary`、`stealth/space-bunny-alpha`、`inclusionai/ling-3.0-flash-sante:free`、`inclusionai/ling-3.1-flash:free`（转付费）。
+> ⚠️ **`typesafe/jev` 的 `jev-free` deal 已于 2026-09-24 过期**（GOAT 页仍残留过期 deal 对象，勿据其判定免费）；Jev 现按 $0.042/1M 输入计费。
 > ⚠️ **Kimi K2 系列 12 月底下线**：CLI 仍含 `Kimi-K2.7-Code` / `-Highspeed` / `Kimi-K2.6` / `Kimi-K2.5`；Go 侧已移除 K2.7，长期配置应迁移至 K3 / K3.1 Pro。
 
-## 四、网关独有 4 款（CLI 1.94.0 未收录）
+## 四、网关独有 6 款（CLI 1.94.0 未收录）
 
 > 以下 ID 在 Provider API 可调用，但 **CLI 目录无条目、无 Efforts**；价格与月额度取自 GOAT 页，**推理档位标"未公布"**。
 
 | 模型 ID | 名称 | 上下文 | 推理档位 | 价格（in/out · cache） | GOAT 月额度 | 5h 请求 |
 |---|---|---|---|---:|---:|---:|
 | `minimax/minimax-m4` | MiniMax M4 | 1M | 未公布（CLI 未收录） | $0.80 / $3.10 / $0.05 | $20 | 1,130 |
-| `reflection/beam-contributor:free` | Beam 1.0 Contributor | 1M | 未公布（CLI 未收录） | Free | 免费 | ∞ |
+| `recursive/flint-v1.1:free` | Flint 1.1 | 262K | 未公布（CLI 未收录） | Free | 免费 | —（1,000 次/日） |
+| `reflection/beam-contributor:free` | Beam 1.0 Contributor | 1M | 未公布（CLI 未收录） | Free | 免费 | —（1,000 次/日） |
+| `stealth/tinsel-alpha:free` | Tinsel Alpha | 1M | 未公布（CLI 未收录；支持 vision） | Free | 免费 | —（无每日限制） |
 | `subquadratic/subq-savant-1.4` | SubQ Savant 1.4 | **4.2M** | 未公布（CLI 未收录） | $0.10 / $0.50 / $0.01 | $15 | 4,410 |
 | `thinkingmachines/inkling-2-small` | Inkling 2 Small | 1M | 未公布（CLI 未收录） | $0.30 / $1.00 / $0.03 | $20 | 2,060 |
 
-> ⚠️ **`subq-savant-1.4` 的 4.2M 上下文是全目录最长**；其档位/价格为 GOAT 页口径，CLI 一旦收录应以 `models.md` 为准。
+> ⚠️ **`subq-savant-1.4` 的 4.2M 上下文是全目录最长**；`tinsel-alpha:free` 为 2026-12-04 上架的小型 stealth 模型（支持 vision / tool calls）。两款 `:free` 的档位/价格为 GOAT 页口径，CLI 一旦收录应以 `models.md` 为准。
 
-## 五、套餐矩阵与 API（2026-12-05）
+## 五、套餐矩阵与 API（2026-12-06）
 
 **Provider API 三协议齐备**（`https://api.commandcode.ai/provider/v1/`）：
 
@@ -193,7 +197,7 @@ tar xzOf command-code-*.tgz package/CHANGELOG.md > c.md
 | `/v1/chat/completions` | OpenAI Chat Completions | 通用兼容 |
 | `/v1/responses` | OpenAI Responses | 与 OpenCode Go 协议能力一致 |
 | `/v1/messages` | Anthropic Messages | Claude 系与 Qwen / MiniMax 等 |
-| `/v1/models` | 目录 | **12-05 返回 111 个 ID**（CLI 1.94.0 目录 107 款） |
+| `/v1/models` | 目录 | **12-06 返回 112 个 ID**（CLI 1.94.0 目录 107 款） |
 
 | 套餐 | 月费 | 月额度 | 5 小时 | 每周 | 估算请求 | 最低模型层级 |
 |---|---|---|---|---|---|---|
@@ -208,16 +212,16 @@ tar xzOf command-code-*.tgz package/CHANGELOG.md > c.md
 
 > **额度机制**：① 以 **credit value** 计量；② 5h / 周窗口从**首次使用**起滚；③ 窗口只约束套餐内月度 credits，按需 credits 不受节流；④ 超出可补买 credits，**永不过期**。
 
-> **Deals（页头 4 / Pricing & Limits 实列 9 条）**：
+> **Deals（页头 5 / Pricing & Limits 实列 10 条）**：
 > **提额 6 条**：`deepseek-v4.1-flash`（$10 Go / **$100 GOAT** / $110 Pro）、`glm-5.3-flash`（同左）、`ling-3.1-flash`（$100 GOAT / $110 Pro）、`ling-3.1-flash-1019`（$100 GOAT / $110 Pro）、`glm-5.3`（$10 Go / $70 GOAT / $80 Pro）、`minimax-m3`（**2× usage**）。
-> **免费 3 条**：`glyph-cluster:free`、`flint-v1.1:free`、`beam-contributor:free`（各 **1,000 次/日**）。
-> ⚠️ **徽章数 4 ≠ 条目数 9**，引用须写页源。
+> **免费 4 条**：`glyph-cluster:free`、`tinsel-alpha:free`、`flint-v1.1:free`、`beam-contributor:free`（前三者各 **1,000 次/日**、`tinsel-alpha:free` **无每日限制**）。
+> ⚠️ **徽章数 5 ≠ 条目数 10**，引用须写页源；GOAT 页残留已过期的 `jev-free` deal 对象（2026-09-24 到期），不计入。
 
 > **地理限制**：GPT-5.6 Luna、Gemini 3.7 / 3.8 Flash 在中国大陆不可用。
 > **思考强度**：`/effort [level]` + `reasoningEffort`，按模型支持。
 > **Provider API**：除 Go 计划外均可访问；Provider $15/月 + $1.01 卡费；403 `upgrade_required`、422 `cmd_zdr_no_providers`。
 
-## 六、逐模型月额度（GOAT 计划页，2026-12-05）
+## 六、逐模型月额度（GOAT 计划页，2026-12-06）
 
 > 单位美元；**逐模型额度共享同一套餐池，不可相加**。
 
@@ -236,4 +240,4 @@ tar xzOf command-code-*.tgz package/CHANGELOG.md > c.md
 
 > ⚠️ **DeepSeek 分时价**：`DeepSeek V4.1 Flash` / `V4 Flash` / `Vision (exp)` 为 off-peak $0.15/$0.60、peak $0.30/$1.20（01–04 & 06–10 UTC，周一至五）；`V4 Pro` off-peak $0.66/$1.98、peak $1.32/$3.96。**额度表内为 off-peak 标价**。
 
-> **页头计数（12-05）**：`/docs/plans/goat` = **GOAT plan 82 / All plans 113 / Deals 4 / Free 3**；Pricing & Limits 页 Deals 实列 **9 条**；**网关 API 111 / CLI 1.94.0 目录 107（差 4 款）**。四个数字互不相同，引用须标源。
+> **页头计数（12-06）**：`/docs/plans/goat` = **GOAT plan 83 / All plans 114 / Deals 5 / Free 4**；Pricing & Limits 页 Deals 实列 **10 条**；**网关 API 112 / CLI 1.94.0 目录 107（分叉 6 款）**。五个数字互不相同，引用须标源。
