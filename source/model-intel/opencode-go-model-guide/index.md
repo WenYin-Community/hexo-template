@@ -21,7 +21,7 @@ date: 2026-12-06
 > ⚠️ **逐模型「Monthly limit」不可相加**。官方举例：**在 $15 档模型上花掉 $1.50 = 用了 10% 月额度；在 $60 档模型上花掉 $6 同样 = 10%**。
 > **Go 侧现行档位共 7 档（按模型分配，12-06 API 实测）**：**$10 / $15 / $20 / $30 / $60 / $100 / $200**。其中 **$10 仅用于 3 款 decision + 3 款 embedding**（官方原文：这些模型「come at list price, with no Go discount」，月额度等于月费：**Go $10 / Plus $40 / Teams $15**）；文本模型分 **$15 / $20 / $30 / $60 / $100 / $200** 六档。
 **订阅与免费模型**：Go 订阅管理已并入 OpenCode Zen 控制台；免费模型为 Zen 的独立 `-free` 端点，**不自动回落、需手动切换模型 ID**。**Go / Go Plus 均限于单成员 workspace**（带 Go 订阅的 workspace 无法邀请成员）。
-**限时免费（现行 3 款，均为 ∞ 额度）**：`beam-contributor`（**训练数据用于改进：是**、**限地区**、30 天留存）、`iceman-contributor-free`（**训练数据用于改进：是**、Not ZDR、262K）、`subq-savant-1.4-free`（**4.19M 上下文 / 输出**、Not ZDR、不训练；Subquadratic）。`beam-free`、`hy4-flash-free`、`hungerg-free` 均已退出 Go。
+**限时免费（现行 3 款，均为 ∞ 额度）**：`beam-contributor`（**训练数据用于改进：是**、**限地区**、30 天留存）、`iceman-contributor-free`（**训练数据用于改进：是**、Not ZDR、262K）、`subq-savant-1.4-free`（**4.19M 上下文 / 输出**、Not ZDR、不训练；Subquadratic）。`beam-free`、`hy4-flash-free`、`hungerg-free` 均已退出 Go。**Console Limits Tab 当前标「New」的 4 款：GLM-5.4 / Step 5 / MiniMax M4 / Hy4 Flash；Beam Contributor 标「Limited regions · Limited time」。**
 > ⚠️ **`glm-5.3` 的 $200 维持不变**（Plus $400、Teams $205），仍为文本最高性价比档（20.0x）。
 > ⚠️ **`gemini-4-argon` 已恢复全价且额度下调**：单价 **$4 / $20 / $0.20**，月额度 **$15**（Plus $60、Teams $20），5h 请求 **142** 次，性价比 **1.5x**。
 > ⚠️ **`hy4-flash` 已由免费转付费，且直接进入 $100 档**：$0.07/$0.281/$0.003、月额度 **$100**、5h **60,700 次**，是 Go 侧请求量最高的付费模型。
