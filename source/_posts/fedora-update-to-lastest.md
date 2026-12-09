@@ -29,7 +29,7 @@ sudo dnf autoremove
 sudo nano /etc/dnf/dnf.conf
 ```
 
-从 3 到 20 的数字——这意味着可以使用 dnf 完成许多数字包的下载：
+从 3 到 20 的数字，这意味着可以使用 dnf 完成许多数字包的下载：
 
 ```
 max_parallel_downloads=10

@@ -40,7 +40,7 @@ HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\PasswordLess\Dev
 
 [https://1drv.ms/u/s!Av9xX09cRe2HgblSXegPY-r2-Ik\_hA](http://link.zhihu.com/?target=https%3A//1drv.ms/u/s%21Av9xX09cRe2HgblSXegPY-r2-Ik_hA)
 
-解压后直接运行其中IntallStore.ps1脚本即可。然后在开始菜单运行应用商店，等待其自动更新；
+解压后直接运行其中IntallStore.ps1脚本即可。然后在开始菜单运行应用商店，等待其自动更新。
 
 注意要使用微软账户登录。
 

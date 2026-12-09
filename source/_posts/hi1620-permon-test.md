@@ -32,7 +32,7 @@ tags:
 ![](images/v2-1149852c1383d501386055520215583b_hd.jpg)
 ![](images/v2-5db1cb9f4505552eb75e8c334e7348a1_hd.jpg)
 ![](images/v2-e2fc3a1d15d35693419b94fe97258ad8_hd.jpg)
-**（gnupg——软件加密测试）**
+**（gnupg：软件加密测试）**
 ![](images/v2-dcf9f1edff1e762da9e377601c84b14f_hd.jpg)
 **（n-queens）**
 ![](images/v2-590d352541d3c63926e954acbb8c9fd3_hd.jpg)

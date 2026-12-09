@@ -11,14 +11,14 @@ tags:
 ---
 # 用户会话退出导致的级联服务停止
 
-**TL;DR**: 用户 `wenyinos` (UID 1002) 注销 SSH/图形会话导致其 systemd user 实例停止，所有用户级服务（ZeroClaw、CLI Proxy API）被级联终止。解决方案：启用 `loginctl enable-linger`。
+**TL;DR**: 用户 `wenyinos` (UID 1002) 注销 SSH/图形会话导致其 systemd user 实例停止，所有用户级服务（ZeroClaw、CLI Proxy API）被级联终止。解决方案是启用 `loginctl enable-linger`。
 
 ---
 
 ## 问题分析
 
 ### 根本原因
-所有服务运行在用户 `wenyinos` (UID 1002) 的 systemd user 实例 (`user@1002.service`) 下，当该用户注销会话时，Linux 默认终止其所有进程和服务。
+所有服务运行在用户 `wenyinos` (UID 1002) 的 systemd user 实例 (`user@1002.service`) 下，该用户注销会话后，Linux 默认终止其所有进程和服务。
 
 ### 关键证据链
 日志显示标准的 **Systemd User Session Shutdown** 流程：

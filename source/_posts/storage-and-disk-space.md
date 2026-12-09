@@ -29,7 +29,7 @@ tags:
 /home  XFS，约 50G，空间压力较大
 ```
 
-最初计划是缩小 `/` 分区，把释放出的空间加给 `/home`；但 `/home` 位于 `/` 前面，且 `/` 为 XFS，实际操作会变成删除并重建根分区。
+最初计划是缩小 `/` 分区，把释放出的空间加给 `/home`。但 `/home` 位于 `/` 前面，且 `/` 为 XFS，实际操作会变成删除并重建根分区。
 
 ## 方案取舍
 可行但高风险的离线方案是：用 Fedora LiveUSB 或 Rescue 环境启动，先备份根分区，再重建分区并恢复数据。
@@ -64,7 +64,7 @@ bind,nofail,x-systemd.requires-mounts-for=/opt/home-offload
 ## 清理与校验
 迁移确认后，已先卸载 bind mount，确认原路径落在 `/home` 分区，再移动旧目录、重建挂载点、重新挂载，并删除被 bind mount 遮住的旧副本。
 
-`/home/zemi/.cache` 中明确可重建的缓存（如 Chrome、Mozilla、libdnf5、opencode、uv、mesa shader、node-gyp、pnpm、pip 等）已清理；可能含用户状态的 `sessions`、`cliphist`、`thunderbird` 保留。
+`/home/zemi/.cache` 中明确可重建的缓存（如 Chrome、Mozilla、libdnf5、opencode、uv、mesa shader、node-gyp、pnpm、pip 等）已清理。可能含用户状态的 `sessions`、`cliphist`、`thunderbird` 保留。
 
 已执行 `findmnt --verify --verbose` 和 `mount -a --fake --verbose`。结果为 `0 parse errors, 0 errors, 4 warnings`；warning 来自工具无法直接探测部分磁盘文件系统类型，UUID 仍能解析到 `/`、`/boot/efi`、`/home` 和 `swap`。
 
@@ -80,7 +80,7 @@ Fedora 原地大版本升级前建议检查 `df -h / /home`、`findmnt | grep ho
 
 回滚时先关闭对应应用，从 `/etc/fstab` 删除对应 bind mount 行，卸载挂载点，把数据从 `/opt/home-offload/zemi/...` 迁回原路径，再执行 `sudo systemctl daemon-reload` 和 `sudo mount -a`。
 
-本次没有调整磁盘分区，也没有缩小 XFS 文件系统；实际采用的是更低风险的用户目录迁移方案，通过 bind mount 保持原路径不变。
+本次没有调整磁盘分区，也没有缩小 XFS 文件系统。实际采用的是更低风险的用户目录迁移方案，通过 bind mount 保持原路径不变。
 
 <a id="how-to-clean-mysql-binary-log"></a>
 

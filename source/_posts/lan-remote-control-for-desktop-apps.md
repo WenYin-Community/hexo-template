@@ -22,7 +22,7 @@ tags:
 
 不要一上来就写 relay，先读现有实现：
 
-- 手机页面不是独立 Agent，而是通过 relay 挂到桌面**已存在的 Window Host** 上；手机只负责收发界面消息；
+- 手机页面通过 relay 挂到桌面**已存在的 Window Host** 上；手机只负责收发界面消息；
 - 桌面侧启动链路：生成一次性内部票据（绑定 `windowId + workspaceKey + remoteSessionId`）→ 读账号 JWT（没有就停在 `auth-required`，不注册、不建连、不显示二维码）→ `POST /api/v1/remote/device` 换 `device_sid` → 每次连接前申请一次性 `role=device` token（60 秒、用后作废）→ 连 `ws2?token&mid` 并发 `auth_init`；
 - 二维码只包含 `/remote/v4?app_version=&sid=&mid=&name=`，**不含 JWT、token、hash**；
 - 手机侧选可 bridge 的 workspace 后发 `workspace-bridge-open`，桌面校验 `workspaceKey`、`remoteSessionId` 已连接、远程身份与 Host 绑定一致，目标必须在该窗口已打开，然后建 `MessagePort` attachment。
@@ -90,7 +90,7 @@ WebSocket 单帧有大小限制，而任务输出可能很大。协议里要显�
 
 ## 总结
 
-给桌面应用做局域网远控，核心不是「起一个 WebSocket 服务」，而是三件事：
+给桌面应用做局域网远控，核心是三件事：
 
 - **协议边界**：分片、CRC、累积 ACK、流控，缺一个都会在大消息或弱网下暴露；
 - **配对语义**：一次性还是可替换，取决于产品，不取决于实现方便；

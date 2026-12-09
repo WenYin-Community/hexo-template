@@ -19,7 +19,7 @@ tags:
 
 ## 一、参数校验：静默剔除是最隐蔽的敌人
 
-`ValidationPipe({ whitelist: true })` 会把**没有挂 class-validator 装饰器的 DTO 字段静默剔除**——接口不报错，参数却全部丢失：
+`ValidationPipe({ whitelist: true })` 会把**没有挂 class-validator 装饰器的 DTO 字段静默剔除**，接口不报错，参数却全部丢失：
 
 ```ts
 // 以下字段的装饰器缺失或不全时，参数会被静默丢掉
@@ -34,8 +34,8 @@ export class BatchStockPageDto {
 
 同源问题还有：
 
-- **查询 DTO 写成 `interface` 不走管道**：query 参数保持字符串类型，直接传给 Prisma 的 `take` 导致 500——查询 DTO 必须是 `class`；
-- **数字字段缺 `@Min(0)`**：出库单数量传 `-100`，审核后库存反向增加、绕过负库存校验——DTO 要加下界，审核入口还应按单据方向复验符号；
+- **查询 DTO 写成 `interface` 不走管道**：query 参数保持字符串类型，直接传给 Prisma 的 `take` 导致 500，查询 DTO 必须是 `class`；
+- **数字字段缺 `@Min(0)`**：出库单数量传 `-100`，审核后库存反向增加、绕过负库存校验，DTO 要加下界，审核入口还应按单据方向复验符号；
 - **分页参数缺边界**：`limit=0`、深分页要加 `@Min(1)` / `@Max(10000)`。
 
 ## 二、并发与事务：从"双跑入账"到 CAS
@@ -58,18 +58,18 @@ if (r.count === 0) throw new ConflictException('单据状态已变更');
 - **扣卡 TOCTOU**：余量校验与扣减之间无事务/行锁，`quantity = quantity - $1` 无 `WHERE quantity >= $1` 守卫 → 并发/双击超扣成负。修复：同事务 + 预占守卫；
 - **单号并发生成撞唯一约束**：原用"当日实例数 +1"，删除记录后新号撞上残留旧号。改为 `max(序号)+1` + 6 位随机 + 查重重试；
 - **流水号在事务内用原子 increment**：`findFirst` 后单条原子 `increment`，靠 InnoDB 行锁串行化，实测并发 4 次得 4/5/6/7 无重复无空洞；
-- **自研 SQLite 适配层"UPDATE 后按原 WHERE 回查"极脆弱**：WHERE 含状态谓词时更新后回查失败，出现"UPDATE 已执行但流水未动"的静默半执行——根治方案是改用 `UPDATE ... RETURNING id`。
+- **自研 SQLite 适配层"UPDATE 后按原 WHERE 回查"极脆弱**：WHERE 含状态谓词时更新后回查失败，出现"UPDATE 已执行但流水未动"的静默半执行，根治方案是改用 `UPDATE ... RETURNING id`。
 
 ## 三、序列化陷阱
 
 - **Prisma Decimal 序列化成字符串**：`Float → Decimal` 后报文从 `1200` 变成 `"1200.00"`，`el-input-number` 等数字组件直接异常。在全局 `transform.interceptor.ts` 加 `normalizeDecimals()` 统一还原；
 - **`COUNT(*)` 返回 BigInt**：JSON 序列化直接崩，报表接口报错；
-- **业务错误走 HTTP 200 + `code!==0` 时响应体 `data` 被丢弃**：前端拿不到错误详情里的数字（如信用超额的各项金额），只能正则解析后端文案——正确做法是给错误对象补 `data` 字段。
+- **业务错误走 HTTP 200 + `code!==0` 时响应体 `data` 被丢弃**：前端拿不到错误详情里的数字（如信用超额的各项金额），只能正则解析后端文案，正确做法是给错误对象补 `data` 字段。
 
 ## 四、数据库结构管理
 
 - **富文本列建成 `varchar(191)`**（约 60 汉字）存不下正文，seed 数据直接 P2000 报错。注意 `TEXT` 列**不能有默认值**，须在代码里显式赋值；
-- **MySQL 列名大小写不敏感**：`userId` 与 `userid` 同时出现报重复列，迁移中途失败（踩了两次）——命名上刻意避开（如统一用 `uid`/`userCode`）；
+- **MySQL 列名大小写不敏感**：`userId` 与 `userid` 同时出现报重复列，迁移中途失败（踩了两次），命名上刻意避开（如统一用 `uid`/`userCode`）；
 - **`prisma migrate dev` 在无建库权限的账号下不可用**（无法创建 shadow database），正确流程是：
 
 ```bash
@@ -86,7 +86,7 @@ prisma migrate deploy && prisma generate
 - **SQL 列名拼接注入**：多处 INSERT/UPDATE 把客户端 JSON 的键名直接拼进 SQL 标识符（表名有白名单、列名没有）。修复：建列名白名单注册表，白名单外的键静默丢弃并告警；
 - **跨租户越权**：`distributor_id` 全取自 query/body，从不与会话中的租户比对；不传参时 WHERE 为空直接返回全部数据。原则：租户维度一律取自会话，客户端传参只做校验；
 - **路由前缀判断 bug**：`pathname.startsWith('/api/distributor')` 会意外放行 `/api/distributors`（复数形式）；
-- **审计绕过**：日志落库判断用了含 query 的完整 URL，请求带 `?/auth/login` 即不落库——应使用 `req.path`；
+- **审计绕过**：日志落库判断用了含 query 的完整 URL，请求带 `?/auth/login` 即不落库，应使用 `req.path`；
 - **`@Roles` 漏挂**：报表接口缺角色限制，任何登录用户可读财务汇总；扫描脚本只匹配方法级装饰器会漏掉类级 `@Roles('admin')`；
 - **时间安全比较**：内部令牌判断用 `===`（非常量时间）→ 应改 `crypto.timingSafeEqual`；
 - **验证码的"人类可读、机器不可提取"**：SVG 验证码曾在文本节点中明文包含答案（正则秒解，PoC 100% 破解）→ 改七段数码管**几何绘制**（无文本节点）+ 安全随机数。

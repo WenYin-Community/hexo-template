@@ -13,7 +13,7 @@ tags:
   - "rhel"
 ---
 
-清理缓存、换软件源、装社区仓库、升级发行版、编译工具链——这些「环境维护」动作每次都要重查一遍。这篇把散在各处的记录收在一起。
+清理缓存、换软件源、装社区仓库、升级发行版和编译工具链，这些「环境维护」动作每次都要重查一遍。这篇把散在各处的记录收在一起。
 
 <!-- more -->
 
@@ -641,7 +641,7 @@ sudo apt install -t 'o=LP-PPA-mozillateam' firefox
 echo 'Unattended-Upgrade::Allowed-Origins:: "LP-PPA-mozillateam:${distro_codename}";' | sudo tee /etc/apt/apt.conf.d/51unattended-upgrades-firefox
 ```
 
-最后但同样重要，当运行 `apt` 时，为 Firefox 创建另一个设置文件给予以上 PPA 仓库超高优先权。如果你不这么做，`apt update` 命令会再次安装 Snap 版本 Firefox，并把它的"Snap 朋友们"带回来。
+最后但同样重要，运行 `apt` 前，为 Firefox 创建另一个设置文件给予以上 PPA 仓库超高优先权。如果你不这么做，`apt update` 命令会再次安装 Snap 版本 Firefox，并把它的"Snap 朋友们"带回来。
 
 ```bash
 sudo gedit /etc/apt/preferences.d/mozillateamppa
@@ -997,7 +997,7 @@ make -j4
 make install
 ```
 
-如果在make的过程遇见 `# error GATHER_STATISTICS must be defined` 这个错误,则只需通过在终端运行`export CPLUS_INCLUDE_PATH=` 命令暂时的清除CPLUS\_INCLUDE\_PATH 变量即可。
+如果在make的过程遇见 `# error GATHER_STATISTICS must be defined` 这个错误,则只需在终端运行`export CPLUS_INCLUDE_PATH=` 暂时清除CPLUS\_INCLUDE\_PATH 变量即可。
 
 ## 4\. 环境变量的配置
 

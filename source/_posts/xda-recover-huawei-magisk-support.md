@@ -13,7 +13,7 @@ tags:
 
 尽管最近美国和澳大利亚市场出现了问题，但华为继续在全球范围内拓展业务。该公司迅速成长到主导中国市场，现在正在挑战苹果和三星等公司。他们的[华为P20](https://link.zhihu.com/?target=https%3A//forum.xda-developers.com/huawei-p20)旗舰产品阵容证明了他们的成功，评论家们对它的相机，产品质量和功能表示赞赏，并且他们必将于[华为Mate 20](https://link.zhihu.com/?target=https%3A//www.xda-developers.com/huawei-mate-20-notch-render-specifications/)再次掀起波澜。该公司的子品牌荣耀提供 [Honor Play](https://link.zhihu.com/?target=https%3A//www.xda-developers.com/hands-on-with-the-honor-play/) 和[Honor 10等设备，](https://link.zhihu.com/?target=https%3A//www.xda-developers.com/honor-10-mini-review-two-months-later/) 以在中端市场竞争。正是因为像这样的智能手机，许多XDA开发者都是华为和Honor设备的粉丝，但是很多人都知道，华为决定在令人惊讶的反消费者行动中[停止提供引导加载程序解锁代码](https://link.zhihu.com/?target=https%3A//www.xda-developers.com/huawei-honor-request-bootloader-unlock-code/)，可以有效阻止开发者对手机的大多数开发和修改。
 
-[我们之前已经在门户网站上解决了这个问题](https://link.zhihu.com/?target=https%3A//www.xda-developers.com/xda-huawei-decision-stop-bootloader-unlocking/)，我们仍然对此决定感到非常失望。让像华为这样的巨头改变他们的决定或者至少提出妥协并不容易，虽然在这[方面取得了一些进展](https://link.zhihu.com/?target=https%3A//forum.xda-developers.com/honor-view-10/development/honor-bootloader-unlocking-limited-t3837880)，但对于爱好者来说情况依然严峻。最近的更新让人们对公司失去了更多的信心，因为更新导致使用**[Magisk进行root的](https://link.zhihu.com/?target=https%3A//forum.xda-developers.com/apps/magisk)**手机**不再启动，除非重新刷入原始的ramdisk映像**。因此，华为和Honor设备所有者不仅无法解锁他们的bootloader，而且那些已经这样做的人变得无法root他们的设备。许多公司对这个似乎（又一个）反爱好者的举动**感到震惊**，但对更新的调查显示，软件变砖是**更新的副作用，而不是故意阻止Magisk / root**。以下是我们对此更新的所有了解。
+[我们之前已经在门户网站上解决了这个问题](https://link.zhihu.com/?target=https%3A//www.xda-developers.com/xda-huawei-decision-stop-bootloader-unlocking/)，我们仍然对此决定感到非常失望。让像华为这样的巨头改变他们的决定或者至少提出妥协并不容易，虽然这[方面取得了一些进展](https://link.zhihu.com/?target=https%3A//forum.xda-developers.com/honor-view-10/development/honor-bootloader-unlocking-limited-t3837880)，但爱好者的情况依然严峻。最近的更新让人们对公司失去了更多的信心，因为更新导致使用**[Magisk进行root的](https://link.zhihu.com/?target=https%3A//forum.xda-developers.com/apps/magisk)**手机**不再启动，除非重新刷入原始的ramdisk映像**。因此，华为和Honor设备所有者不仅无法解锁他们的bootloader，而且那些已经这样做的人变得无法root他们的设备。许多公司对这个似乎（又一个）反爱好者的举动**感到震惊**，但对更新的调查显示，软件变砖是**更新的副作用，而不是故意阻止Magisk / root**。以下是我们对此更新的所有了解。
 
 ## 华为的“Patch01”更新阻止了Magisk-rooted手机的启动
 
@@ -31,7 +31,7 @@ Tecalote本人以及几位华为用户和开发人员在过去几天里承担了
 ![](images/v2-f19501a5ef89611baa46991f90750b29_hd.jpg)
 初步证据（以及高度匆忙的猜测，谣言和文章/讨论）使得用户认为此更新被推出的唯一目的是从设备中锁定root用户。毕竟，华为最近对引导程序解锁采取了敌对态度。这可能不是手机制造商第一次对抗用户root手机了：去年，我们报告称LG包含了一个[root checker工具](https://link.zhihu.com/?target=https%3A//www.xda-developers.com/lg-root-checker-tool-slow-performance/)，当它检测到root时会变得混乱。当然，我们也有许多[制造商和运营商阻止引导加载程序解锁的情况，](https://link.zhihu.com/?target=https%3A//www.xda-developers.com/august-security-update-on-nokia-phones-blocks-the-only-bootloader-unlock-method/)以防止用户搞乱他们的手机，我们最近也包括华为。
 
-然而，XDA高级会员Tecalote和其他用户的进一步研究表明，这不一定是华为打击root用户的情况。相反，我们更有可能处理内核补丁的意外副作用，导致Magisk修补的ramdisk映像不兼容并阻止手机启动。此外，用户可以轻松解决问题，让Magisk在修补手机上正常工作。
+不过，XDA高级会员Tecalote和其他用户的进一步研究表明，这不一定是华为打击root用户的情况。相反，我们更有可能处理内核补丁的意外副作用，导致Magisk修补的ramdisk映像不兼容并阻止手机启动。此外，用户可以轻松解决问题，让Magisk在修补手机上正常工作。
 ![](images/v2-0e1a31c3ff2a2595f806d5eb7984028d_hd.jpg)
 在一天结束时，我们无法确定这是否是故意的，因为华为的确切意图尚不清楚。我们没有看到一个合理的理由，为什么这个更新（如果确实是为了阻止用户root而有意做的话）存在，因为受影响的用户已经跳过了箍来解锁他们的bootloader。但鉴于最近有关该主题的研究和背景，以及您在更新后仍然可以安装Magisk这一事实，我们认为这根本不是故意的。
 

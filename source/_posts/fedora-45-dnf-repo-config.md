@@ -39,9 +39,9 @@ rpmfusion-nonfree-updates.repo.rpmsave
 
 一共 19 个文件，其中 **10 个变成了 `.rpmsave`**，真正生效的只剩 8 个（6 个 copr 加 chrome、vscode）。
 
-但 `dnf repolist` 却显示一切正常：fedora、updates、rpmfusion 全都在。
+但 `dnf repolist` 却显示一切正常：fedora、updates 以及 rpmfusion 全都在。
 
-这说明这些仓库的配置来自别处。`.rpmsave` 是 rpm 升级时的行为——当它发现某个配置文件被用户改过，不会覆盖，而是把**你改过的那份**留成 `.rpmsave`，然后装上新的。问题在于：新的那份去哪了？
+这说明这些仓库的配置来自别处。`.rpmsave` 是 rpm 升级时的行为——当它发现某个配置文件被用户改过，不会覆盖，而是把**你改过的那份**留成 `.rpmsave`，然后装上新的。新的那份去哪了？
 
 ## 二、新结构：三个目录，三层优先级
 
@@ -164,7 +164,7 @@ Fedora 45 - x86_64             100% | 8.7 MiB/s | 36.6 MiB | 00m04s
 
 5~9 MiB/s 是国内镜像的水平。官方 metalink 在国内通常只有几百 KB/s，差距足够明显，一眼就能分辨。
 
-**注意不要用"只刷新了一点点"的结果来判断**。我第一次验证时只下了几 KB 的变更文件，速度显示 3.3 KiB/s——那是因为文件太小，测不出真实带宽。必须删缓存让它重新拉完整的 `repomd.xml` 和 primary 元数据，数据才有意义。
+**注意不要用"只刷新了一点点"的结果来判断**。我第一次验证时只下了几 KB 的变更文件，速度显示 3.3 KiB/s，那是因为文件太小，测不出真实带宽。必须删缓存让它重新拉完整的 `repomd.xml` 和 primary 元数据，数据才有意义。
 
 ## 六、连带清理
 
@@ -181,7 +181,7 @@ sudo dnf remove --oldinstallonly --setopt=installonly_limit=2
 - `.rpmsave` —— 你改过的**旧**配置被留存，新配置已生效
 - `.rpmnew` —— 你改过的配置**仍在用**，新版本的默认配置被存成 `.rpmnew`
 
-也就是说 `.rpmnew` 里是"新版本推荐的配置"，删掉它等于放弃参考。我这次清理了 23 个（含 5 个 `/etc/pam.d/*`、`sddm.conf`），删之前确认系统能正常登录——说明现有配置和 f45 兼容。如果日后认证或显示管理器出问题，可以用 `dnf reinstall pam sddm` 重新生成对照。
+也就是说 `.rpmnew` 里是"新版本推荐的配置"，删掉它等于放弃参考。我这次清理了 23 个（含 5 个 `/etc/pam.d/*`、`sddm.conf`），删之前确认系统能正常登录，说明现有配置和 f45 兼容。如果日后认证或显示管理器出问题，可以用 `dnf reinstall pam sddm` 重新生成对照。
 
 **升级缓存。** `/var/cache/PackageKit` 84M、`/var/cache/libdnf5` 85M、还有 `/var/lib/dnf/system-upgrade/` 里躺着一个 2024 年 10 月的状态文件。清理命令：
 

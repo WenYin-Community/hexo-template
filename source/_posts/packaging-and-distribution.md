@@ -118,7 +118,7 @@ Trigger 用于在操作指定包时，运行您包中的一些代码。通常因
 - 如果 `%posttrans` 需要在软件包升级时注销一些信息，但旧软件包删除时，包含这些信息的文件也一并被删除，`%pre` 或 `%post` 脚本片段需要在文件中保存这些信息，以便 `%posttrans` 脚本可以访问。
 - 如果我们只想让 `%posttrans` 中的程序在每次事务时工作，我们需要编写一个标志文件，使 `%posttrans` 执行相应动作。
 
-为了解决这些问题，脚本片段需要输出供 `%posttrans` 使用的信息。我们建议使用 `%{_localstatedir}/lib/rpm-state/` 子目录保存信息。例如， 当安装 eclipse 插件时，脚本需要在 `%{_localstatedir}/lib/rpm-state/eclipse/` 创建一个文件。 `%posttrans` 运行脚本检查文件是否存在。如果存在，执行相应动作，并删除文件。这样，每次事务时脚本只执行一次操作。
+为了解决这些问题，脚本片段需要输出供 `%posttrans` 使用的信息。我们建议使用 `%{_localstatedir}/lib/rpm-state/` 子目录保存信息。例如， 安装 eclipse 插件时，脚本需要在 `%{_localstatedir}/lib/rpm-state/eclipse/` 创建一个文件。 `%posttrans` 运行脚本检查文件是否存在。如果存在，执行相应动作，并删除文件。这样，每次事务时脚本只执行一次操作。
 
 [![Note.png](images/35px-Note.png)](https://fedoraproject.org/wiki/File:Note.png)
 
@@ -133,7 +133,7 @@ Trigger 用于在操作指定包时，运行您包中的一些代码。通常因
 
 编写宏时，FPC 需要审阅宏（指南中记录了打包者需要做什么）。
 
-原则上，宏不能包含脚本片段的起始标记（如 `%pre`）。这也意味着，一个宏不能同时定义 `%pre` 和 `%post` 需要执行的动作。相反，需要编写一个宏在 `%pre` 执行，编写另一个宏在 `%post` 执行。此原则使所有 spec 文件可以以同样的方式使用宏，即使它们已定义了 `%pre` 或 `%post`。
+原则上，宏不能包含脚本片段的起始标记（如 `%pre`）。这也意味着，单个宏不能同时定义 `%pre` 和 `%post` 的动作。相反，需要编写一个宏在 `%pre` 执行，编写另一个宏在 `%post` 执行。此原则使所有 spec 文件可以以同样的方式使用宏，即使它们已定义了 `%pre` 或 `%post`。
 
 ## Trigger
 
@@ -198,7 +198,7 @@ rpm 向触发器脚本传递了两个参数。$1 表示脚本完成时本软件�
 
 GConf 是 GNOME 桌面目前使用的配置方案。程序使用的默认值保存在 \[NAME\].schemas 文件，并安装至 %{\_sysconfdir}/gconf/schemas/\[NAME\].schemas。gconf 守护进程注册并监控这些配置，并在配置变化时通知应用程序。schema 文件中包含了每个值的解释（使用 gconf-editor 查询数据库时显示这些信息）。
 
-在构建包的过程中，必须禁止安装 schema，并在实际安装时，使用 gconf 守护进程注册 \[NAME\].schemas 值；在删除时，注销这些值。脚本片段包含以下 4 个步骤。
+在构建包的过程中，必须禁止安装 schema，并在实际安装时，使用 gconf 守护进程注册 \[NAME\].schemas 值。在删除时，注销这些值。脚本片段包含以下 4 个步骤。
 
 创建包时，禁止安装 Gconf schema：
 
@@ -265,11 +265,11 @@ Requires(preun): GConf2
 
 ```
 
-当包升级时，rpm 调用 `%pre` 脚本来注册和注销 schema。当包卸载时，使用 `%preun` 脚本。`%gconf_schema_remove` 接受空格分隔的 schema 列表，并提供删除方法。
+包升级时，rpm 调用 `%pre` 脚本来注册和注销 schema。包卸载时，使用 `%preun` 脚本。`%gconf_schema_remove` 接受空格分隔的 schema 列表，并提供删除方法。
 
 ### 为已修改的宏重建包
 
-当宏修改时，使用这些宏的软件包必须重建，以适应这些变化。repoquery 命令用于查找包含 schema 的软件包：
+宏修改时，使用这些宏的软件包必须重建，以适应这些变化。repoquery 命令用于查找包含 schema 的软件包：
 
 ```
 repoquery --whatprovides "/etc/gconf/schemas/*" |sort |uniq |wc -l
@@ -299,7 +299,7 @@ fi
 
 ## gdk-pixbuf 加载器
 
-gdk-pixbuf 库属于 gdk-pixbuf2 软件包。它用于在 GNOME 中加载各种图像格式。gdk-pixbuf 可通过载入模块来扩展对图像格式的支持。这些模块必须安装在 %{\_libdir}/gdk-pixbuf-2.0/2.10.0/loaders。为了避免载入所有模块，gdk-pixbuf 在 %{\_libdir}/gdk-pixbuf-2.0/2.10.0/loaders.cache 文件中保存模块信息缓存。当模块更改时，需要调用 /usr/bin/gdk-pixbuf-query-loaders 程序更新缓存信息。gdk-pixbuf-query-loaders 包含 -32 和 -64 版本，用于生成对应架构的缓存。
+gdk-pixbuf 库属于 gdk-pixbuf2 软件包。它用于在 GNOME 中加载各种图像格式。gdk-pixbuf 可通过载入模块来扩展对图像格式的支持。这些模块必须安装在 %{\_libdir}/gdk-pixbuf-2.0/2.10.0/loaders。为了避免载入所有模块，gdk-pixbuf 在 %{\_libdir}/gdk-pixbuf-2.0/2.10.0/loaders.cache 文件中保存模块信息缓存。模块更改时，需要调用 /usr/bin/gdk-pixbuf-query-loaders 程序更新缓存信息。gdk-pixbuf-query-loaders 包含 -32 和 -64 版本，用于生成对应架构的缓存。
 
 维护缓存文件的脚本是：
 
@@ -319,7 +319,7 @@ fi
 
 ## GTK+ 模块
 
-GTK+ 工具包（gtk3）支持通过加载模块来提供主题引擎，输入方法，打印后端或其他功能。这些模块必须安装至 %{\_libdir}/gtk-3.0 或 %{\_libdir}/gtk-3.0/3.0.0 目录。对于输入法，GTK+ 使用 %{\_libdir}/gtk-3.0/3.0.0/immodules.cache 缓存记录输入法模块信息。当修改输入法时，需要调用 gtk-query-immodules-3.0 更新缓存信息。gtk-query-immodules-3.0 包含 -32 和 -64 版本，用于生成对应架构的缓存。
+GTK+ 工具包（gtk3）支持通过加载模块来提供主题引擎，输入方法，打印后端或其他功能。这些模块必须安装至 %{\_libdir}/gtk-3.0 或 %{\_libdir}/gtk-3.0/3.0.0 目录。对于输入法，GTK+ 使用 %{\_libdir}/gtk-3.0/3.0.0/immodules.cache 缓存记录输入法模块信息。修改输入法时，需要调用 gtk-query-immodules-3.0 更新缓存信息。gtk-query-immodules-3.0 包含 -32 和 -64 版本，用于生成对应架构的缓存。
 
 维护缓存文件的脚本是：
 
@@ -339,7 +339,7 @@ fi
 
 ## GIO 模块
 
-GIO 共享库属于 glib2 软件包。它是 GNOME 中的底层堆栈。GIO 可以通过模块中的 [extension points](http://library.gnome.org/devel/gio/2.26/extending-gio.html) 实现扩展。这些扩展模块必须安装至 %{\_libdir}/gio/modules。为了避免载入所有模块，GIO 在相同目录的 giomodule.cache 文件中记录可用模块的缓存信息。当模块改变时，通过调用 gio-querymodules 程序更新缓存信息。 gio-querymodules 包含 -32 和 -64 版本，用于生成对应架构的缓存。
+GIO 共享库属于 glib2 软件包。它是 GNOME 中的底层堆栈。GIO 可以通过模块中的 [extension points](http://library.gnome.org/devel/gio/2.26/extending-gio.html) 实现扩展。这些扩展模块必须安装至 %{\_libdir}/gio/modules。为了避免载入所有模块，GIO 在相同目录的 giomodule.cache 文件中记录可用模块的缓存信息。模块改变时，通过调用 gio-querymodules 程序更新缓存信息。 gio-querymodules 包含 -32 和 -64 版本，用于生成对应架构的缓存。
 
 维护缓存文件的脚本是：
 
@@ -625,9 +625,9 @@ $ git remote add _label_ ssh://aur@aur.archlinux.org/_pkgbase_.git
 
 发布软件包软件的新版本时，请更新 [pkgver](https://wiki.archlinux.org.cn/title/Pkgver "Pkgver") 或 [pkgrel](https://wiki.archlinux.org.cn/title/PKGBUILD#pkgrel "PKGBUILD") 变量，以通知所有用户需要升级。如果发布的只是对 [PKGBUILD](https://wiki.archlinux.org.cn/title/PKGBUILD "PKGBUILD") 的细微更改（如修正错别字），请勿更新这些值。
 
-不要为 [VCS 软件包](https://wiki.archlinux.org.cn/title/VCS_package_guidelines "VCS package guidelines") 提交纯粹的 `pkgver` 更新。当上游有新提交时，它们不被视为过时。仅在引入其他更改（例如更改构建过程）时才进行新的提交。
+不要为 [VCS 软件包](https://wiki.archlinux.org.cn/title/VCS_package_guidelines "VCS package guidelines") 提交纯粹的 `pkgver` 更新。上游有新提交时，它们不被视为过时。仅在引入其他更改（例如更改构建过程）时才进行新的提交。
 
-每当 `PKGBUILD` 元数据发生变化（如 `pkgver()` 更新）时，务必重新生成 [.SRCINFO](https://wiki.archlinux.org.cn/title/.SRCINFO ".SRCINFO")；否则 AUR 将不会显示更新后的版本号。
+每当 `PKGBUILD` 元数据发生变化（如 `pkgver()` 更新）时，务必重新生成 [.SRCINFO](https://wiki.archlinux.org.cn/title/.SRCINFO ".SRCINFO")。否则 AUR 将不会显示更新后的版本号。
 
 要上传或更新软件包：
 
@@ -653,7 +653,7 @@ $ git push
 
 ## 维护软件包
 
-- 检查其他用户的反馈和评论，并尝试采纳他们建议的任何改进；将其视为一个学习过程！
+- 检查其他用户的反馈和评论，并尝试采纳他们建议的任何改进。将其视为一个学习过程！
 - 请不要在每次更新软件包时都留下包含版本号的评论。这可以保持评论区对上述有价值内容的可用性。
 - 请不要提交软件包后就置之不理！维护者的职责是通过检查更新和改进 `PKGBUILD` 来维护软件包。
 - 如果您因某种原因不想继续维护该软件包，请使用 AUR Web 界面 `disown`（弃置）该软件包，和/或在 AUR 邮件列表发布消息。如果一个 AUR 软件包的所有维护者都弃置了它，它将变成一个[“孤儿 (orphaned)”](https://aur.archlinux.org/packages?submit=Orphans)软件包。
@@ -665,7 +665,7 @@ $ git push
 
 ### 删除 (Deletion)
 
-请求从 AUR 中_移除_一个 `pkgbase`。需要简短说明删除原因，并提供支持性细节（例如当软件包由另一个软件包提供时、如果您本身就是维护者、软件包已重命名且原所有者同意等）。
+请求从 AUR 中_移除_一个 `pkgbase`。需要简短说明删除原因，并提供支持性细节（例如软件包由另一个软件包提供、您本身就是维护者，或是软件包已重命名且原所有者同意等）。
 
 **注**
 

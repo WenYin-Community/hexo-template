@@ -19,7 +19,7 @@ ARM 小机器的折腾记录：树莓派超频与换系统、RK3588 固件、斐
 
 ## 将您的树莓派4超频至2.0GHz
 
-上次，我使用了新的"霜塔CPU冷却风扇"用于 Raspberry Pi 4 之上，它可以很好地冷却主板，但很显然超过了极限。读者和评论者提到，固件升级后，可以将 Raspberry Pi 4 超频到 2.0 GHz。这对于我的新粉丝来说，这看起来将会非常完美！
+上次，我使用了新的"霜塔CPU冷却风扇"用于 Raspberry Pi 4 之上，它可以很好地冷却主板，但很显然超过了极限。读者和评论者提到，固件升级后，可以将 Raspberry Pi 4 超频到 2.0 GHz。这对我的新粉丝来说，看起来将会非常完美！
 
 我先升级了固件和操作系统：
 
@@ -273,7 +273,7 @@ http://archlinuxarm.org/os/ArchLinuxARM-rpi-3-latest.tar.gz
 
 > 在[树莓派 3](https://www.raspberrypi.org/) 上部署 [openSUSE](https://www.opensuse.org/) 系统不是很复杂，不过这儿有一些小技巧教你更好地完成这个过程。
 
-首先，你将会有一些版本可供选择。如果你打算使用树莓派 3 作为一个普通主机，那么带有图形界面的 openSUSE 将是你最好的选择。有几种不同的图形环境可供选择：[X11](https://www.x.org/wiki/)、[Enlightenment](https://www.enlightenment.org/)、[Xfce](https://www.xfce.org/) 或是 [LXQT](http://lxqt.org/)。openSUSE 还有一个 JeOS 版本能够提供最基础的系统，可以把树莓派 3 作为一个无显示器的服务器使用。更好的选择还有 openSUSE 的 [Leap](https://www.opensuse.org/#Leap) 或 [Tumbleweed](https://www.opensuse.org/#Tumbleweed) 版本。
+首先，你将会有一些版本可供选择。如果你打算使用树莓派 3 作为一个普通主机，那么带有图形界面的 openSUSE 将是你最好的选择。有几种不同的图形环境可供选择：[X11](https://www.x.org/wiki/)、[Enlightenment](https://www.enlightenment.org/)、[Xfce](https://www.xfce.org/) 或是 [LXQT](http://lxqt.org/)。openSUSE 还有一个 JeOS 版本，能够提供最基础的系统，可以把树莓派 3 作为一个无显示器的服务器使用。更好的选择还有 openSUSE 的 [Leap](https://www.opensuse.org/#Leap) 或 [Tumbleweed](https://www.opensuse.org/#Tumbleweed) 版本。
 
 首先你需要从 [https://en.opensuse.org/HCL:Raspberry_Pi3](https://en.opensuse.org/HCL:Raspberry_Pi3) 下载所需的 openSUSE 镜像，然后制作一张可启动的 microSD 卡。虽然可以使用命令行工具将下载好的镜像写入 microSD 卡，但 [Etcher](https://etcher.io/) 可以使这个过程更轻松安全。
 
@@ -292,7 +292,7 @@ GPT data structures destroyed! You may now partition the disk using fdisk or oth
 GPT 数据结构被破坏！您需要使用 fdisk 或其它工具对磁盘分区。
 ```
 
-不用担心，稍等两分钟，openSUSE 将继续正常启动。当看到提示时，输入默认用户名 `root` 和默认密码 `linux` 登录系统。
+不用担心，稍等两分钟，openSUSE 将继续正常启动。看到提示后，输入默认用户名 `root` 和默认密码 `linux` 登录系统。
 
 如果你选择在树莓派 3 上部署 JeOS 版本，第一次启动时你不会看到屏幕上有任何输出。屏幕会一直保持空白，直到系统完成对文件系统的扩展。你可以通过配置内核参数来显示输出，不过没有必要做这麻烦事。只需稍等片刻，你就能看到命令行提示。
 

@@ -13,9 +13,9 @@ tags:
   - "i18n"
 ---
 
-一个 Fedora 上管理 Copr / OBS 第三方源的命令行工具，跑了一遍 `pytest`：124 个测试全绿，`ruff` 和 `mypy` 也没有意见。看起来挺健康。
+一个命令行工具在 Fedora 上管理 Copr / OBS 第三方源，跑了一遍 `pytest`：124 个测试全绿，`ruff` 和 `mypy` 也没有意见。看起来挺健康。
 
-但实际用起来，`copa audit` 稳定崩溃、多关键词搜索搜不到东西、正则搜索永远空、标着"高风险"的仓库照样能装。**单元测试覆盖的是函数，不是集成路径**——这些缺陷没有一个能在单元测试里暴露。
+但实际用起来，`copa audit` 稳定崩溃、多关键词搜索搜不到东西、正则搜索永远空、标着"高风险"的仓库照样能装。**单元测试覆盖的是函数，不是集成路径**，这些缺陷没有一个能在单元测试里暴露。
 
 这篇记录那次审计找出的一批真实缺陷、修法，以及中文化和打包时另外两个坑。
 
@@ -47,7 +47,7 @@ tags:
 
 **② 多关键词 AND 搜索不生效：被拼成了字面 glob。**
 
-关键词被拼成 `"ghostty terminal"`，后端又包成 `*ghostty terminal*`——这个 glob 要求包名里**连续出现带空格的整串**，自然一条都没有。修法是逐词查询后合并，再做 AND 过滤。
+关键词被拼成 `"ghostty terminal"`，后端又包成 `*ghostty terminal*`，这个 glob 要求包名里**连续出现带空格的整串**，自然一条都没有。修法是逐词查询后合并，再做 AND 过滤。
 
 **③ 正则搜索永远空：后端没有服务端正则能力。**
 
@@ -63,7 +63,7 @@ tags:
 
 **⑥ 本地仓库安装失败仍返回退出码 0。**
 
-`-y` 分支和数字选择分支都打印了"Installation failed"，然后 `return 0`——和 Copr/OBS 路径完全不一致。修法是 `return 1`。这类"失败但退出码 0"最坑自动化。
+`-y` 分支和数字选择分支都打印了"Installation failed"，然后 `return 0`，和 Copr/OBS 路径完全不一致。修法是 `return 1`。这类"失败但退出码 0"最坑自动化。
 
 **⑦ `Package.repo` 恒为空：三种字段名。**
 
@@ -71,7 +71,7 @@ dnf5 的输出字段是 `Repository`、已安装查询是 `From repository`、dn
 
 **⑧ `-y` 下仍弹交互，空 stdin 直接 traceback。**
 
-两个原因：没给 dnf 传 `--assumeyes`；以及多处裸 `input()` 不处理 EOF。修法是该传的传、该跳过的跳过，所有 `input()` 换成 EOF 安全的包装。
+没给 dnf 传 `--assumeyes`，多处裸 `input()` 也不处理 EOF。修法是该传的传、该跳过的跳过，所有 `input()` 换成 EOF 安全的包装。
 
 **⑨ dnf5 下 OBS 仓库禁用失败。**
 
@@ -105,9 +105,9 @@ CLI 工具的两条基本纪律，这个项目原先都没完全做到：
 - **失败必须非零退出码**（第 ⑥ 条）；
 - **`--json` 模式下失败也要输出 JSON**，带 `error` 字段，而不是直接 `return 1` 什么都不打印。
 
-后者对脚本调用方很重要——它们解析不了空输出，只会报一个更莫名其妙的错。
+后者对脚本调用方很重要，它们解析不了空输出，只会报一个更莫名其妙的错。
 
-顺带统一了「必需的检查 vs 可选的检查」：`doctor` 原先把"可选 OBS 凭据缺失"和"有 dnf 没 dnf5"都算失败，还总是返回 0；现在区分必需/可选，必需项失败返回 1。`audit` 也补上读取配置（`warn_experimental`、`block_*`）和检查 `testing only`，网络错误单独报，不再统一报成"项目不存在或已删除"。
+顺带统一了「必需的检查 vs 可选的检查」：`doctor` 原先把"可选 OBS 凭据缺失"和"有 dnf 没 dnf5"都算失败，还总是返回 0。现在区分必需/可选，必需项失败返回 1。`audit` 也补上读取配置（`warn_experimental`、`block_*`）和检查 `testing only`，网络错误单独报，不再统一报成"项目不存在或已删除"。
 
 ## 五、中文化的陷阱：内部值不能翻
 
@@ -122,7 +122,7 @@ CLI 工具的两条基本纪律，这个项目原先都没完全做到：
 - `DnfBackend._run()` 强制 `LANG=C` / `LC_ALL=C`，测试里也固定 `LC_ALL=C`；
 - `argparse` 自动生成的参数错误不翻译（翻了反而不好搜）。
 
-还顺手加了中文确认别名：`是` / `是的` / `好` / `确定`，`否` / `不` / `不是` / `取消`——不然中文界面下用户回一个"是"，程序认不出来。
+还顺手加了中文确认别名：`是` / `是的` / `好` / `确定`，`否` / `不` / `不是` / `取消`，不然中文界面下用户回一个"是"，程序认不出来。
 
 ## 六、打包：新目录不会自动进 wheel / RPM
 
@@ -130,7 +130,7 @@ CLI 工具的两条基本纪律，这个项目原先都没完全做到：
 
 验证方式很直接：装完 `rpm -ql` 看有没有 `zh_CN.json`，或者解 wheel 看一眼。否则就是"本地能显示中文、装完又变英文"。
 
-另外一条：`make build` 原来依赖预置的源码包，改成一键从工作区生成 tarball 再 `rpmbuild`，并在打包时排除 `build/`、`dist/`、`rpms/`、`srpm/` 与缓存目录——否则源码包会夹带构建产物。
+另外一条：`make build` 原来依赖预置的源码包，改成一键从工作区生成 tarball 再 `rpmbuild`，并在打包时排除 `build/`、`dist/`、`rpms/`、`srpm/` 与缓存目录，否则源码包会夹带构建产物。
 
 ## 七、发布：CI 该覆盖什么
 
@@ -140,9 +140,9 @@ CLI 工具的两条基本纪律，这个项目原先都没完全做到：
 
 ## 八、给官方 CLI 补一个平台支持：先核对，再动最少的路径
 
-另一个任务是给一个只发 macOS/Windows 的官方 CLI 补 Linux 支持：用官方 Linux Command Line Tools（CLT）+ 源码构建，跑通 `create → check → build → device list`。
+另一个任务是给官方 CLI 补 Linux 支持：这个 CLI 只发 macOS/Windows，需要改用官方 Linux Command Line Tools（CLT）+ 源码构建，跑通 `create → check → build → device list`。
 
-**第一步是做可行性核对，而不是直接改代码。** 原方案列的一堆待办里，大部分其实已经就绪：插件系统在非 macOS 已设计为「探测失败即降级」；公共包已声明 `os=[darwin,linux,win32]`；发布打包已对 Linux 走 tar.gz；postinstall 已有 musl/baseline/avx2 分支。真正的红色阻断只有一个——ripgrep 缺 Linux 映射，缓存缺失时构建脚本直接 `process.exit(1)`，postinstall 的白名单里也没有 `linux`。
+**第一步是做可行性核对，而不是直接改代码。** 原方案列的一堆待办里，大部分其实已经就绪：插件系统在非 macOS 已设计为「探测失败即降级」；公共包已声明 `os=[darwin,linux,win32]`；发布打包已对 Linux 走 tar.gz；postinstall 已有 musl/baseline/avx2 分支。真正的红色阻断只有一个，ripgrep 缺 Linux 映射，缓存缺失时构建脚本直接 `process.exit(1)`，postinstall 的白名单里也没有 `linux`。
 
 **第二步是找「改动面最小的接缝」。** 不要新增抽象层，而是在解析安装根目录的四个函数内部做**双布局探测**：CLT 用 `tool/node`、IDE 用 `tools/node`，hvigor/ohpm 同理。这样 `hdc`、`homegraph`、`router`、`registry`、onboarding 等 8 处调用点一行都不用改。CLT 没有 `product-info.json`，版本门禁改读 `version.txt`；Linux 默认候选加 `/opt/harmony-clt` 与 `~/command-line-tools`。
 
@@ -161,7 +161,7 @@ CLI 工具的两条基本纪律，这个项目原先都没完全做到：
 
 ## 总结
 
-这次审计最大的收获不是修了 18 个问题，而是重新理解了「测试全绿」的含义：
+这次审计修了 18 个问题，最大的收获却是重新理解了「测试全绿」的含义：
 
 - **单元测试全绿只能说明函数对**，命令串起来之后对不对，得靠真的去跑每一条子命令；
 - **失败要非零退出码、要能输出结构化错误**，否则自动化链路会以各种奇怪的方式失败；

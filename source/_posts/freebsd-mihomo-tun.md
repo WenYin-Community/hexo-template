@@ -13,7 +13,7 @@ tags:
   - "proxy"
 ---
 
-把一套 Linux 上的 clash/mihomo 管理脚本移植到 FreeBSD，最麻烦的不是 shell 语法（虽然也够麻烦），而是**大家默认「Linux 能跑的 TUN，FreeBSD 也能跑」**。我也这么以为，结果 mihomo 在 FreeBSD 上的两条原生路径都是死的，折腾到最后只能换后端。
+把一套 Linux 上的 clash/mihomo 管理脚本移植到 FreeBSD，最麻烦的是**大家默认「Linux 能跑的 TUN，FreeBSD 也能跑」**，shell 语法虽然也够麻烦。我也这么以为，结果 mihomo 在 FreeBSD 上的两条原生路径都是死的，折腾到最后只能换后端。
 
 下面按当时的排查顺序记：先解决虚拟机出网，再试 TUN 的三条路，最后是八个 FreeBSD 特有的适配缺陷。
 
@@ -48,7 +48,7 @@ func tunDevice() (tun.Device, error) {
 }
 ```
 
-FreeBSD 直接落进 `tun_other.go`，返回 `os.ErrInvalid`。**这不是内核不支持 `/dev/tun`，而是依赖库根本没实现这个平台**。所以无论怎么调 mihomo 配置都不会成功。
+FreeBSD 直接落进 `tun_other.go`，返回 `os.ErrInvalid`。**根因是依赖库根本没实现这个平台**，内核本身是支持 `/dev/tun` 的。所以无论怎么调 mihomo 配置都不会成功。
 
 ### 方案 B：pf rdr + redir —— 后端是坏的
 

@@ -21,9 +21,9 @@ _注意_：这只是一些初步分析，我不打算描述与基带恢复相关
 
 ## 谁/什么/在哪里？
 
-基带cpu是一个独立的核心，存在于手机中，负责处理2g / 3g / 4g / cdma / 5g无线通信。鉴于这些标准的荒谬复杂性，现在的基带cpu必须非常强大且足够通用，因此基于FPGA的定制IP的时代早已过去，至少对于主要部分而言。在现代智能手机上已经有很多关于基带的说法和文章，所以我不再重复了。为了我们的目的，您只需要知道通常基带是使用嵌入式低功耗CPU实现的（译者注：通常使用简单的嵌入式架构），例如ARM（Cortex-M，Cortex-R或其他内容），Qualcomm Hexagon（一种通用，VLIW dsp）或其他或多或少的已知架构。
+基带cpu是一个独立的核心，存在于手机中，负责处理2g / 3g / 4g / cdma / 5g无线通信。鉴于这些标准的荒谬复杂性，现在的基带cpu必须非常强大且足够通用，因此基于FPGA的定制IP的时代早已过去，至少主要部分是这样。在现代智能手机上已经有很多关于基带的说法和文章，所以我不再重复了。为了我们的目的，您只需要知道通常基带是使用嵌入式低功耗CPU实现的（译者注：通常使用简单的嵌入式架构），例如ARM（Cortex-M，Cortex-R或其他内容），Qualcomm Hexagon（一种通用，VLIW dsp）或其他或多或少的已知架构。
 
-Apple在这方面并不特别，直到iPhone8 / iPhoneX（译者注：原文有误，iPhone7/7P开始使用不同的基带），它们曾经拥有两个不同的基带，一个用于CDMA市场，另一个用于其他所有基带。CDMA市场区域基于Qualcomm Hexagon dsp，而其他基于Intel XMMxxxx架构。对于那些喜欢玩iPhone固件的人来说，您可能已经在ipsw中看到了MAVxxx和ICExxx文件，这两个文件分别包含基于Qualcomm的设备（MAV）和基于Intel的设备（ICE）的固件。
+Apple在这方面并不特别，直到iPhone8 / iPhoneX（译者注：原文有误，iPhone7/7P开始使用不同的基带），它们曾经拥有两个不同的基带，一个用于CDMA市场，另一个用于其他所有基带。CDMA市场区域基于Qualcomm Hexagon dsp，而其他基于Intel XMMxxxx架构。喜欢玩iPhone固件的人，可能已经在ipsw中看到了MAVxxx和ICExxx文件，这两个文件分别包含基于Qualcomm的设备（MAV）和基于Intel的设备（ICE）的固件。
 
 您可能知道，Apple决定放弃高通，现在他们只使用基于英特尔的基带，因此本篇将专注讨论。
 

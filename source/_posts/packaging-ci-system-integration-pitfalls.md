@@ -103,7 +103,7 @@ tags:
 - **指纹驱动**：设备在 libfprint 无驱动时，"No devices available"是驱动缺失而非配置问题；滑动式小传感器（出图仅 103×52）即使 enroll 成功，verify 也频繁失败——匹配算法处理不了小图（上游 MR 悬置多年）。KDE 锁屏原生支持指纹，但 SDDM 登录不支持（加了 PAM 模块会无提示失败+易误锁）；
 - **PHP 老应用迁移 PHP 8**：内容较多，已单独成篇，见《PHP 8 下维护老系统：静默失效、致命错误与编码约束》；
 - **Android 固件解包**：tgz 是流式压缩，tar 必须读完整个数据流才结束（12GB 包不要用短超时命令）；动态分区（vendor_dlkm/odm）不在包内，需从 `super.img` 用 `lpunpack -p` 提取；
-- **AAPT2 会自动 gunzip 以 `.gz` 结尾的 assets**：APK 内变纯文本，运行时 `GZIPInputStream` 读取直接崩溃——内置数据改纯文本 JSONL 存放。
+- **AAPT2 会自动 gunzip 以 `.gz` 结尾的 assets**：APK 内变纯文本，运行时 `GZIPInputStream` 读取直接崩溃，内置数据改纯文本 JSONL 存放。
 
 ## 六、发布 workflow 与 AUR/COPR 的异步边界
 
@@ -114,7 +114,7 @@ tags:
 - **COPR 的 6 个 chroot 要构建几个小时**。17:10 还在 running 是正常的，不能提前宣告完成——只能后台轮询，全部 succeeded 才算完；
 - **`raw.githubusercontent.com` 可能整台机器都不可达**（返回 HTTP 000）。核对上游文件不要依赖它，改用 GitHub API 或 `git fetch` 拿远端内容。
 
-一个配套的结论：**上游发版时间不可控，打包触发要能手动补**。定时任务可能在上游发布前几分钟跑过，那一轮就永远等不到——这跟 CI 里的定时翻译是同一类问题，见前面「上游发布不会等你」的部分。
+**上游发版时间不可控，打包触发要能手动补**。定时任务可能在上游发布前几分钟跑过，那一轮就永远等不到，这跟 CI 里的定时翻译是同一类问题，见前面「上游发布不会等你」的部分。
 
 ## 总结
 

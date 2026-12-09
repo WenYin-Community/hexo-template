@@ -12,7 +12,7 @@ tags:
   - "picoclaw"
 ---
 
-接手一个项目的文档站，最常见的错觉是「文档能打开就没问题」。实际打开一看：站点主体还是 0.2.x 的内容，changelog 只更新到 v0.2.8，中文页是逐行复制的英文错误——而代码已经跑到 0.7.x 了。
+接手一个项目的文档站，最常见的错觉是「文档能打开就没问题」。实际打开一看：站点主体还是 0.2.x 的内容，changelog 只更新到 v0.2.8，中文页是逐行复制的英文错误，而代码已经跑到 0.7.x 了。
 
 这篇记的是给 PicoClaw 重建文档站的过程：从只读的上游仓库搬出来、以代码为事实源重新定基线、把配置字段全部对齐，最后部署到 GitHub Pages。
 
@@ -20,11 +20,11 @@ tags:
 
 ## 一、先确认仓库权限，别急着改
 
-`docs.picoclaw.io` 由 `sipeed/picoclaw_docs` 的 GitHub Pages + 自定义域名提供。看起来「改这个仓库就行」，实际上两个 GitHub 账号对它都只有 **pull 权限**——既不能 push，也改不了自定义域名。
+`docs.picoclaw.io` 由 `sipeed/picoclaw_docs` 的 GitHub Pages + 自定义域名提供。看起来「改这个仓库就行」，实际上两个 GitHub 账号对它都只有 **pull 权限**，既不能 push，也改不了自定义域名。
 
 硬改是没有出路的。可行的做法是：把站点复制到有写权限的仓库（这里是 `wenyinos/picoclaw` 的 `site/` 目录），用 Docusaurus 3.10 重建，部署到 `wenyinos.github.io/picoclaw/`，并在站点里保留上游署名。**fork 不了就镜像，别在别人的只读仓库上耗。**
 
-一个容易忽略的配置：`baseUrl`。部署在子路径下必须写 `baseUrl=/picoclaw/`，否则所有静态资源 404；`url` 用 `https://wenyinos.github.io`。另外上游站点带 pt-BR 语言包，这里只保留 `en` 和 `zh-Hans`，少一半翻译维护量。
+一个容易忽略的配置：`baseUrl`。部署在子路径下必须写 `baseUrl=/picoclaw/`，否则所有静态资源 404。`url` 用 `https://wenyinos.github.io`。另外上游站点带 pt-BR 语言包，这里只保留 `en` 和 `zh-Hans`，少一半翻译维护量。
 
 ## 二、定基线：以代码和 CHANGELOG 为事实源
 
@@ -41,11 +41,11 @@ tags:
 审计下来最严重的问题不是「缺页」，是**配置文档系统性错误**：
 
 - **16 个文件仍写 `"version": 2`**：配置 Schema 已经 v3，按旧文档写的配置会触发严格 unknown-field 校验失败；
-- **顶层 `channels` 已经改成 `channel_list`**，每项还要带 `type` 和 `settings`——旧写法直接启动失败；
+- **顶层 `channels` 已经改成 `channel_list`**，每项还要带 `type` 和 `settings`，旧写法直接启动失败；
 - **`agents.defaults.model` 在 V2→V3 迁移里被删了**，新字段是 `model_name` / `model_fallbacks`，对应环境变量是 `PICOCLAW_AGENTS_DEFAULTS_MODEL_NAME`；
 - 中文页是英文页的逐行复制，英文页本身就有错，等于错误翻倍。
 
-修正方式是把所有页面的配置示例按 `config.example.json` 重写一遍，再逐页核对。新增三页：`memory`、`memory-schema-v4`、`memory-operations`——记忆系统是 0.7.x 的核心能力，之前文档里一个字都没有。
+修正方式是把所有页面的配置示例按 `config.example.json` 重写一遍，再逐页核对。新增三页：`memory`、`memory-schema-v4`、`memory-operations`，记忆系统是 0.7.x 的核心能力，之前文档里一个字都没有。
 
 ## 四、文档与代码的同步检查清单
 
@@ -59,7 +59,7 @@ tags:
 
 ## 五、Launcher 的链接与构建产物
 
-应用内（Launcher/托盘）的文档链接也要跟着改——3 处后台/托盘入口改指新站，并移除「该渠道无文档」的排除逻辑。
+应用内（Launcher/托盘）的文档链接也要跟着改，3 处后台/托盘入口改指新站，并移除「该渠道无文档」的排除逻辑。
 
 这里有个容易翻车的点：`web/backend/dist` 是**构建产物**，直接改源码不会生效，必须 `pnpm run build:backend` 或 `make build-launcher` 重新打包，否则用户点开的还是旧链接。
 

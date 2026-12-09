@@ -57,7 +57,7 @@ tags:
 
 ranzhi 是禅道同厂的 PHP OA，前端还停在 ZUI 1 + jQuery 1.9。这次想把它整体换到 ZUI 3，结果两轮都被用户判定「无法使用」，最后完整回滚。这一段记的不是成功学，是过程和判断。
 
-**第一轮：兼容层方案。** 全站 478 个视图里 `form-control` 1092 处、`panel` 776、`pager` 758、`table-*` 704、`data-toggle` 303——这不是「换个 CSS」，是把 UI 引擎整个换掉。做法是构建 ZUI 3.1.0 产物，写一个 16KB 的 `zui3-init.js` 接管 Modal/dropdown/tooltip/popover/tabs 并补 `$.zui`、`bootbox`、`sortable` shim，再从旧 `all.js` 提取 7 个 jQuery 扩展。945 个 PHP 文件 lint 0 错误、173 条无参路由 0 Fatal，登录/列表/表单/考勤/CRM 都能渲染。
+**第一轮：兼容层方案。** 全站 478 个视图里 `form-control` 1092 处、`panel` 776、`pager` 758、`table-*` 704、`data-toggle` 303，这不是「换个 CSS」，是把 UI 引擎整个换掉。做法是构建 ZUI 3.1.0 产物，写一个 16KB 的 `zui3-init.js` 接管 Modal/dropdown/tooltip/popover/tabs 并补 `$.zui`、`bootbox`、`sortable` shim，再从旧 `all.js` 提取 7 个 jQuery 扩展。945 个 PHP 文件 lint 0 错误、173 条无参路由 0 Fatal，登录/列表/表单/考勤/CRM 都能渲染。
 
 问题出在「能跑」和「能用」之间：删掉 `all.js` 后 `my.js` 首行就抛错（`$.setAjaxForm` 等扩展随它消失），后台功能大面积缺失；`zui.js` 内置 Cash 无条件执行 `window.$=g`，把 jQuery 顶掉；tooltip 把业务 `data-id='2'` 当选择器拼成 `#2` 直接报错。用户判定「仍然无法使用」，回滚。
 
@@ -67,9 +67,9 @@ ranzhi 是禅道同厂的 PHP OA，前端还停在 ZUI 1 + jQuery 1.9。这次�
 
 **这里最值得记的不是坑，是判断：**
 
-- **「全绿」和「用户验收」是两个不同的验收标准**：lint、路由、冒烟全过，用户点两下就是「用不了」——视觉连续性、操作习惯、肌肉记忆，这些指标测不出来；
+- **「全绿」和「用户验收」是两个不同的验收标准**：lint、路由、冒烟全过，用户点两下就是「用不了」，视觉连续性、操作习惯和肌肉记忆，这些指标测不出来；
 - **UI 引擎大版本替换不要用兼容层过渡**：shim 补得越多，行为差异越隐蔽，出了问题也越难归因（到底是 shim 不对、还是页面该改）；
-- **回滚要做完整**：代码回滚不等于回滚完——数据库结构、测试数据、分支都要一起回，否则「看起来回滚了」下次还会踩同一坑。
+- **回滚要做完整**：代码回滚不等于回滚完。数据库结构、测试数据和分支都要一起回，否则「看起来回滚了」下次还会踩同一坑。
 
 具体的坑也留几条：源码包无 `.git` 会让构建脚本的 `git rev-parse HEAD` 失败，临时 `git init` 可解；`css::import` 只拼 `?v=4.2.1`，CSS 改动永远命中旧缓存，要改导入函数识别已有 query；`.row` 负 margin + `.page-content` padding 会造成全站横向溢出 30px；表单转换器只认精确 `table-form` 类名，带 `w-p60` 的 57~60 个文件全被漏掉——批量转换要按「匹配到就转、匹配不上要报数」做，不能静默跳过。
 

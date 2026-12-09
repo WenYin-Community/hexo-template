@@ -21,7 +21,7 @@ tags:
 
 转载
 
-源码编译安装 [LNMP](https://link.zhihu.com/?target=http%3A//www.luoxiao123.cn/tag/lnmp) 环境虽然便于自定义，但是对于小型服务器来说，漫长的编译时间让人无法等待。如果能在 10 分钟后内搞定环境安装，再好不多了。
+源码编译安装 [LNMP](https://link.zhihu.com/?target=http%3A//www.luoxiao123.cn/tag/lnmp) 环境虽然便于自定义，但小型服务器的漫长编译时间让人无法等待。如果能在 10 分钟后内搞定环境安装，再好不多了。
 
 那么如何在 10 分钟内快速安装完 [LNMP](https://link.zhihu.com/?target=http%3A//www.luoxiao123.cn/tag/lnmp) 环境呢，答案是 **使用 YUM 安装**。
 
@@ -400,7 +400,7 @@ su - username -c '/home/username/gameserver start'
 
 补充下，本教程适用于服务器上24小时不间断挂卡，个人电脑不推荐安装linux桌面系统，自己家里还是用idle master更直观
 
-FAQ： 1. 什么是mono呢？ 简单的理解，可以认为是linux环境下的.net Framework，是个开源的项目，可以让C#程序运行在linux上面 2. 为什么要用linux？ 当然是因为linux轻便性能高啦，如果能用linux挂卡，各大低配魔法主机、家里闲置的电脑、公司的服务器，都能拿来24小时挂卡！不用非得租用昂贵的Windows服务器啦！ 3. 任何linux系统都可以吗？ 本人linux小白，只保证CentOS7 64位我是测试过的，理论上Redhat也能用本教程。linux版本众多，不保证所有环境都行。 此外，mono这个东西，以前想用来开泰拉瑞亚服务器的时候用过，遭到了无情的失败，所以在一些环境里用mono无法运行一些C#程序，也是正常的...
+FAQ： 1. 什么是mono呢？ 简单的理解，可以认为是linux环境下的.net Framework，是个开源的项目，可以让C#程序运行在linux上面 2. 为什么要用linux？ 当然是因为linux轻便性能高啦，如果能用linux挂卡，各大低配魔法主机、家里闲置的电脑和公司的服务器，都能拿来24小时挂卡！不用非得租用昂贵的Windows服务器啦！ 3. 任何linux系统都可以吗？ 本人linux小白，只保证CentOS7 64位我是测试过的，理论上Redhat也能用本教程。linux版本众多，不保证所有环境都行。 此外，mono这个东西，以前想用来开泰拉瑞亚服务器的时候用过，遭到了无情的失败，所以在一些环境里用mono无法运行一些C#程序，也是正常的...
 
 下面是教程： 1. 首先ssh连接上远程主机，进入命令行 2. 安装mono(参考了[CentOS 7 上部署Mono 4 和Jexus 5.6](https://link.zhihu.com/?target=http%3A//www.cnblogs.com/shanyou/p/4509980.html))，先添加yum源。
 

@@ -74,7 +74,7 @@ async function load(params) {
 
 其他关键点：
 
-- **`await requestFullscreen()` 可能挂起**：全屏门不隐藏、界面卡死——应先切 UI、全屏并行请求，不要串行等待；
+- **`await requestFullscreen()` 可能挂起**：全屏门不隐藏、界面卡死，应先切 UI、全屏并行请求，不要串行等待；
 - **rAF 未运行时同步派发的 TouchEvent 会被吞掉**，且 CDP 不合成 click 事件，自动化测试需分步派发 + 补发 click；
 - 结果卡直接渲染 canvas 比 `<img src=dataURL>` 兼容性更好；
 - 异形屏安全区在老 Chrome 内核（Chrome 61 基线）不识别 `env()`，需三层回退：纯数值 → `constant()` → `var(--safe-area-inset-*, env(...))`；

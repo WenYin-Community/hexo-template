@@ -19,7 +19,7 @@ tags:
 
 ## 免费申请120天的IBM PowerPC s390x大型机VPS试用
 
-IBM的LinuxONE是在S390大型机上运行Linux。与之配套的有一个社区云项目：[IBM LinuxONE Community Cloud](https://developer.ibm.com/linuxone/) ——用户可以免费在community cloud上测试自己的应用。每个用户可以创建一个最高2核4G内存的虚拟机，使用期限是120天！
+IBM的LinuxONE是在S390大型机上运行Linux。与之配套的有一个社区云项目：[IBM LinuxONE Community Cloud](https://developer.ibm.com/linuxone/)，用户可以免费在community cloud上测试自己的应用。每个用户可以创建一个最高2核4G内存的虚拟机，使用期限是120天！
 
 注册过程比较简单，信息尽量填写完整。邮箱没有要求，不过尽量用国外邮箱。注册成功后，邮箱里面会收到一封邮件，根据的邮件里的说明就可以激活并登陆到管理控制台了。
 
