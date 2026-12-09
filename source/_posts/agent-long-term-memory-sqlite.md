@@ -255,6 +255,28 @@ V4 上线后，又回头把评估报告逐条核对了一遍。这一步很容�
 
 最后是用户体验层的一个教训：**fail-closed 的粒度太粗，用户会觉得「为什么不能无缝迁移」**。默认域缺一行 + 2 条历史 cancelled，就把全部长期记忆关掉。v0.7.26 改成一次性升级向导（`/memory → 数据库修复`）：备份、补默认域、结案 legacy 任务、明确 `restart_required`，参考库副本演练后 `ready=true`。但域级 degraded 仍未实现，这是下一轮的事。
 
+## 十五、从 0.9.15 到 0.9.30：记忆能力真正通电
+
+前面几节讲的都是「怎么不烂」。这一轮把几个一直没通电的能力真正接上了，版本从 0.9.15 走到 0.9.30。
+
+**四项可选记忆能力（0.9.15）**，全部默认关闭：
+
+- **LLM 记忆抽取**：`llm_extraction_enabled` + `extract_model`，输出 schema 约束 subject/predicate/value/layer/facet/importance/emotional_weight，解析后走同一个 `MemoryService` 写入治理（去重、pending 审批、`origin_event_id`、sources 证据链），失败降级规则路径并记 `llm_fallback_rules`；
+- **主动联系四类触发器**：承诺、计划、语气、静默，每日上限 + 冷却；
+- **语义检索第六通道**：`entry_embeddings` 可选表，写入复用 durable job 队列（entry 写入/激活 → `EnqueueJob(kind="embedding")`），检索在 `retrieveCandidates` 里加 Channel 5，query embedding → 余弦 top-K 进现有 `dedupeScored` 合并，失败自动退回原四通道；
+- **多域路由**：`domain_routes`。
+
+**0.9.16 把工具检索接上**：`memory` 工具的 `search` 接入语义检索（共享 LRU、词面降级）；`personas.domain_id` 按域隔离，加了一列 required 的修复列，旧库需要一次显式迁移。
+
+**0.9.30 的伴侣状态**：助手情绪、关系阶段、关系里程碑，全部默认关闭、无 Schema 变更。关系阶段不能由系统或模型自动升级，设计成「证据算分 → 候选阶段 → owner 确认生效」，模型工具不注册写入口，只走宿主内部方法。
+
+几个设计上的硬要求值得记：
+
+- **向量必须与 entry 同生命周期**：Forget 删除 entry 时向量同事务清除，不能上外部向量库，否则账本契约就破了（「不能因旧主库查不到条目就宣称所有目标已清除」）；
+- **embedding 外部 API 要单独授权**：`PurposeEmbedding` grant + 每日成本上限 + 默认关闭 + 失败降级，记忆正文不经允许不外发；
+- **`mood_concern` 其实早就接了主动联系**：CHANGELOG 写「仅记录调试日志」是过时描述，评估前先核对代码，不然会重复设计一个已存在的功能；
+- **群聊自动回复不是加布尔开关**：`ShouldRespondInGroup` 是同步规则、没有上下文缓冲也不会调模型，「看最近聊了什么再决定」要新增判定器。
+
 ## 总结
 
 做 agent 的长期记忆，容易把注意力放在"怎么存"，但真正决定成败的是三件事：

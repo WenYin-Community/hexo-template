@@ -142,7 +142,7 @@ allow-scripts=<package>
 
 ## 十一、配置托管器的卸载边界
 
-卸载一个「多 Agent 配置托管器」（统一管理各 AI 编码工具的模型与登录配置、负责开机自启、向 AGENTS.md 注入规则块）时，三个边界要提前想清楚。
+卸载一个「多 Agent 配置托管器」，它统一管理各 AI 编码工具的模型与登录配置、负责开机自启、向 AGENTS.md 注入规则块时，三个边界要提前想清楚。
 
 **托管是全链路的，卸载清单也要是全链路的。** 托管器往多个客户端的 `AGENTS.md` 注入 `begin/end` 标记的规则块。清理时只清了一个客户端的文件，另一个客户端的全局指令仍以 `<!-- xxx:begin -->` 开头、320 行内容全在块里（还含重复的规范副本），后续每个会话的上下文仍在注入它。**「全部卸载」要按注入标记全盘扫描所有被改写的文件**，不能按「我改过哪个」来回忆。
 
@@ -194,6 +194,18 @@ export TMPDIR="$HOME/.cache/codeartsdoer-tmp"
 另一个连带的坑：升级失败后 `--version` 显示的仍是旧版本，看起来「没升级成功」，实际官方已经发了新版。**判断版本要以官方 release 为准**，不能只信本地命令输出。
 
 还有一处是测试的问题。插件里有「模型数量 == 12」的硬断言，上游把模型目录缩到 9 个，测试直接挂。这种「跟上游数据强绑定」的断言要改成跟随目录常量（`CATALOG`），而不是写死数字。
+
+## 十五、Agent 工具的执行边界：deny 正则、workspace 与群聊
+
+给聊天机器人加文件操作和命令执行，权限模型比功能清单重要。这一轮在 picoclaw 上撞了三件事。
+
+**`rm -rf` 执行不了，与 bwrap 权限无关。** 用户反馈「workspace 里应该有完整权限，为什么 rm 都执行不了」，查下来是 `defaultDenyPatterns` 里的正则直接拦掉了 `rm -rf`，和沙箱挂载无关。改法分三层：workspace 内放开、越界仍然拦、`workspace/memory` 只允许脚本改不允许直接删除。
+
+**工具注册了不等于页面能用。** `send_tts` 在 Agent 内部已注册（`agent_init.go:259`），但工具目录（catalog）没有条目，后台看不到、聊天提示「发不了语音」。工具定义、catalog、blocked 原因展示、保存校验要一起补。
+
+**群聊自动回复不是布尔开关。** `ShouldRespondInGroup` 是同步规则，没有上下文缓冲，也不会调用模型。「看最近聊了什么再决定要不要接话」需要新增一层群聊回复判定器，先做 P1 规则版 + `contextual` 配置骨架，再按实际群消息量决定是否接模型判定。
+
+顺带记一条接口接入的：知乎全网搜索是 `GET https://developer.zhihu.com/api/v1/content/global_search`，`Authorization: Bearer` + `X-Request-Timestamp`，返回 `Code/Message/Data.Items`，单次最多 20 条；`range=d/w/m/y` 要自己转成 `publish_time>=<unix>`，不能直接传给 API。
 
 ## 总结
 

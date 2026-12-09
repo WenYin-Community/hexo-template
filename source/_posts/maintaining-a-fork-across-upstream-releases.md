@@ -178,6 +178,16 @@ fork 跟久了会发现，「同步」这个动作本身也需要先验证。
 
 最后一条最容易被忽略：**分析结论要落盘**。这次 12-04 的分析在「## 四、结论」标题处中断了，没有正文，下一轮看到这份记录，根本不知道「要不要补两个头、要不要发 1.5.3」。**只有过程没有结论的调研，等于没做。**
 
+## 十一、小版本同步的三次实战：RustDesk 1.5.4 / fcitx5 0.8.0 / deveco 111 提交
+
+**RustDesk 1.5.4**：8 个定制提交 rebase 到上游 1.5.4，其中 2 个（dbus-glib 单行修复、`webpki-roots 1.0.12`）因上游已包含被自动丢弃，这是正常结果，不用去恢复。子模块同步到 1.5.4 指针，`Cargo.toml`/`pubspec.yaml`/workflow 的 VERSION 统一，`stable` 带 lease 更新后推 tag；run 成功、28 个资产、iOS 跳过。
+
+**fcitx5-voice-input 0.8.0**：205 个文件变更、28 个冲突文件，合并提交 `7e26df9` 后构建成功、72 项测试全过，PTT 直推与 VAD 两条启动路径实测正常。上游这次把模型管理 GUI 默认关闭（`ENABLE_MODEL_MANAGER_GUI=OFF`）来避开 Qt 依赖，别顺手打开；onnxruntime 改用官方 NuGet 1.20.0 头文件（SHA-256 校验），首次 CI 会下载约 108MB 缓存。
+
+**deveco-code-linux 12-08**：上游 111 个提交一次 merge（`839af4c87`），`.gitcode/workflows/*` 五个文件冲突按 fork 现状保留删除；发布 `deveco-linux-x64-2026-12-08.tar.gz`（约 170.7 MB）。文档里澄清一个容易混的点：华为账号登录在终端 UI 完成，`deveco auth` 是 AI Provider 认证别名、与华为账号无关，Linux 版没有独立登录/登出命令。
+
+三条共用的判断：**上游已含的补丁自动丢弃是好事**；**上游关掉的默认值先问为什么**；**版本文件要全仓统一**（Cargo.toml、pubspec、workflow、README 一处都不能漏）。
+
 ## 总结
 
 跟着上游走的分支，维护成本不在「解冲突」，在这三件事：

@@ -73,6 +73,21 @@ ranzhi 是禅道同厂的 PHP OA，前端还停在 ZUI 1 + jQuery 1.9。这次�
 
 具体的坑也留几条：源码包无 `.git` 会让构建脚本的 `git rev-parse HEAD` 失败，临时 `git init` 可解；`css::import` 只拼 `?v=4.2.1`，CSS 改动永远命中旧缓存，要改导入函数识别已有 query；`.row` 负 margin + `.page-content` padding 会造成全站横向溢出 30px；表单转换器只认精确 `table-form` 类名，带 `w-p60` 的 57~60 个文件全被漏掉——批量转换要按「匹配到就转、匹配不上要报数」做，不能静默跳过。
 
+## 附六：ranzhi v4.2.2——119 条审查报告的核实与安全加固
+
+一份 119 条问题的代码审查报告摆在面前，第一件事是核实哪些是真的。
+
+**先证伪。** R1 说 `commonModel::tidyMOney()` 拼写错、订单页必然 500，实测是误报：`app/sys/common/model.php:1375` 是 `tidyMoney`，PHP 方法名不区分大小写，`tidyMOney()` 能正常调用。R2「订单被插入两次」也要按实际执行路径复核。报告里的「严重」项先抽验代码，能省掉一批白干。
+
+**A+B 档完整修复**：`cash/trade/control.php` 的 `$i + 1;` 改 `$i++;`（fee 不再覆盖主记录）；crm 三处导出的 `nextDate` 不再错拷 `contactedDate`；invoice 税额改服务端按 `amount × taxRate / 100` 重算、用户提交的 `taxAmount` 忽略；注入修复；随后把认证、CSRF、SSO、XSS、权限、安装器这些剩余项全部处理。
+
+**v4.2.2 发布**：数据库变更只写进安装脚本 `db/ranzhi.sql`（InnoDB、索引、password 字段，含存量库 ALTER SQL），没有部署 SQL 就不该凭空写升级脚本。三个提交拆分：`6833754` 全 Web 安装 + InnoDB schema、`b33c096` 安全加固与运行修复、`4362883` 版本与文档；tag `v4.2.2`。
+
+两个具体的坑：
+
+- **安装器的表名前缀替换会误伤索引名**：给 `cash_trade` 加的索引名 `type_date` 带下划线，被安装器「表名前缀替换」正则当成表名替换，建表在第 28 张失败。正则只该匹配 `CREATE/DROP TABLE` 后面的表名，不能扫所有标识符；
+- **PHP 语法验证走 podman php8.5 镜像**，本机没有 PHP CLI；CSRF/password_hash/系统性 XSS 属于 C 档，要么整体做要么明确不做，别做一半。
+
 ## 总结
 
 这两个案例和 Discuz、Delphi 的坑高度重合，但有两件事更突出：
