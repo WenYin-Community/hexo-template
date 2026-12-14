@@ -183,6 +183,31 @@ v2.11.0 把访问控制从单密钥 `FRONTEND_ACCESS_KEY` 改成多密钥 `FRONT
 
 另一处反代问题在下载的 Skill 上。站点地址生成成了 `http://`。原因是 Express 在反向代理后读不到 `X-Forwarded-Proto`，线上 `.env` 加 `TRUST_PROXY=1` 后变回 https，这类「代码没错、部署环境缺一个开关」的问题，先看反代头，别急着改代码。
 
+## 十五、第三家 TTS 与 SILK 的教训
+
+这一轮又接了两家语音，把「渠道格式」的账继续算下去。
+
+**Voice Studio（阿里云伶鹊）**：Base URL 只填平台 origin（`https://convai-platform.aliyuncs.com`），适配器确定性映射到 `/v1/tts/synthesize`，带路径的 Base URL 直接拒绝，不做多路径兜底；`Authorization: Bearer`，请求固定 `format=mp3`、`sample_rate=24000`、`volume=50`、`rate=1.0`、`pitch=1.0`；返回的是音频 URL，要立即下载、校验真实 MP3 后再入 MediaStore。
+
+**内置音色列表是个坑**：从 Mimo-TTS 里搬了 31 个「平台系统音色 UUID」，在当前 Voice Studio 账号下全部返回 500（抽查 5 个都失败），而用户给的一个克隆音色 ID 返回 200 并成功合成。结论是平台系统音色按账号/区域不同，不能跨账号复用内置列表。修法是移除内置列表、只保留「平台音色 ID」输入框（系统音色或克隆音色都从控制台复制），音色来源切换时自动隐藏无关输入，而不是留一个无效下拉。
+
+**Mimo-TTS 自己的 UI 也踩过同类**：预置音色/音色克隆/音色设计三个分区混在一起，用户会误以为应用能本地上传克隆。拆成三个分区后明确「克隆在平台控制台完成，应用只填 ID」——克隆 API 有额外授权和样本要求，不该在应用里做。
+
+**SILK 的不兼容**：给 QQ/微信接语音时先上了 SILK（`go-silk` 转码），1.1.1 修 QQ/微信的 SILK 类型，实测发现 go-silk 不兼容 QQ、iLink 直接丢弃 bot 语音，最后彻底删掉 SILK 恢复 MP3 发 1.1.2。教训很直白：有参考实现（dsh-im）就先对照它直接下结论，别在编码格式上反复试错。
+
+配套的工程细节：`format=mp3` + 24kHz 是多家平台的最小公约数；语音时长上限（QQ 60 秒）和格式解析要一起改；自定义 UUID 输入框的受控状态要允许空值，否则退出编辑就弹回默认音色。
+
+## 十六、精确额度：micro-cents 接口与回退
+
+余额监控里「小数点后两位」的额度值，以前是用两个点插值算出来的，本质是伪精确。这轮换成查 OpenCode Console 的精确接口：`GET https://opencode.ai/console/api/go/status`，读 `access.meters.{fiveHour,week,month}` 的 `limitMicroCents`/`usedMicroCents`（微美分，1e-8 美元），月窗口没有 `resetsAt` 时用 `access.endsAt`；接口失效直接返回整数百分比，不再插值。
+
+两个工程点：
+
+- **两套实现要共用一个口径**：Rust 版和 Python legacy 版的窗口语义要对齐（用 `precise_windows` 标记），否则同一个账户在两个客户端显示的小数位不同；
+- **接口失效要有明确的降级**：直接给整数百分比，而不是退回旧的插值模型——保留两套口径比没有精确值更糟。
+
+CodeArts 的额度同理：本机 `SDK-HMAC-SHA256` 签名直连 `/snap-manager/v1/statistics/plugin`，解析 `data.metrics[]` 的四个积分桶（total/basic/on_demand/bonus），不依赖代理项目、环境变量或网页登录。
+
 ## 总结
 
 对接第三方 AI 服务的核心经验：**把"文档契约"当作假设而非事实**，多路径兜底、打印原始响应片段、把模型能力探测做成独立层。同时应用侧自身的并发语义（session、槽位、重试去重）需要显式设计与实测，因为"连通"和"正确"完全是两回事。

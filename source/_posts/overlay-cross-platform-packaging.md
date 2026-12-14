@@ -170,6 +170,18 @@ overlay 方案的最后一步是"每次上游发 rc 就自动打包"。这里有
 
 另外两条和「版本」有关：带 `+git` 的 tag 容易被 workflow 自动标成 Pre-release（新建用 `--latest`、已存在的用 `--prerelease=false` 修正）；上游没发布的开发周期版本不能当发布版本（meson 里的 `0.12.0` 只是开发号，最新 release 是 `0.11.0`，包版本应该用 `0.11.0+git<日期>.<hash>-1`）。
 
+## 九、0.3.0 同步的五轮问题链
+
+0.3.0-rc.1 的 overlay 升级不像版本号那么轻。七产物最后全部构建成功（FreeBSD pkg 158 MB、AppImage ×2、deb ×2、rpm 等），但中间修了五轮：
+
+1. **旧字段**：`launchNode` 用了 0.3.0 已移入 options 的字段——升级前先把 fork 侧对旧结构的引用全搜一遍；
+2. **托管目标类型冲突**：fork 的 `linux-arm64`/`freebsd-x64` 与上游封闭的托管类型对不上，要扩展 `DesktopAutoUpdateTarget` 并补 3 处上游文件的键；
+3. **运行时变量与主机校验**：`preparedRuntimeVersion` 未定义、上游 x64 硬编码主机校验挡住 arm64、FreeBSD dotenv 缺共享设置；
+4. **ASAR 完整性**：fork 冗余的引擎排除让 asar 与准备 descriptor 不一致——先怀疑打包描述不一致，不是签名问题，改成原样打包；
+5. **FreeBSD 声音依赖**：sndio 缺失，单独补。
+
+共同点：上游的大版本会动「打包基础设施」本身（类型、校验、运行时版本），overlay 不能只跟业务代码。
+
 ## 总结
 
 用 overlay 做跨平台支持，本质是**用"每次构建时校验"换"每次发版时合并"**：

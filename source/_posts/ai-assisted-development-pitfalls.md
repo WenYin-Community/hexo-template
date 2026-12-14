@@ -207,6 +207,16 @@ export TMPDIR="$HOME/.cache/codeartsdoer-tmp"
 
 顺带记一条接口接入的：知乎全网搜索是 `GET https://developer.zhihu.com/api/v1/content/global_search`，`Authorization: Bearer` + `X-Request-Timestamp`，返回 `Code/Message/Data.Items`，单次最多 20 条；`range=d/w/m/y` 要自己转成 `publish_time>=<unix>`，不能直接传给 API。
 
+## 十六、全 IM 渠道：先对照参考实现，别自己试
+
+给 agent 补 IM 渠道（QQ/微信/飞书/钉钉/Matrix），最耗时的不是接协议，是在「格式假设」上反复试错。
+
+**SILK 的教训**：先给 QQ/微信做了 SILK 出站转码，1.1.1 修类型、1.1.2 直接删掉恢复 MP3。原因不复杂——go-silk 不兼容 QQ 的语音格式，iLink 会把 bot 发的语音直接丢弃。而项目里本来就有一个 dsh-im 参考实现，直接对照它能一步得出「SILK 不可行」的结论。有参考实现时，先读它再动手，别把调试当探索。
+
+**一个渠道一个坑**：QQ 要区分群/单聊的 msg_type 与 file_type；微信 iLink 只收 SILK、语音上限 60 秒；Matrix 的 E2EE 媒体要单独走加密上传；飞书的语音/话题/命令面板是另一套事件模型。这些差异在设计阶段列成表，比写代码时逐个撞强。
+
+**全渠道的公共部分只有三件**：渠道门禁（voice_enabled 默认关闭）、媒体入库（下载校验后进 MediaStore）、失败降级（语音失败退文件或文字）。其余都要按渠道分开写。
+
 ## 总结
 
 这 14 类问题有个共同点：它们都不在正常路径上，跑通一次就忘了，直到在生产环境用更难看的样子冒出来。清单放在那里，代码审查和验收时逐条对一遍，比每次重新踩划算。毕竟我已经替你们踩过了。
