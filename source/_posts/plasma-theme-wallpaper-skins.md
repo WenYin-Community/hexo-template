@@ -65,3 +65,16 @@ Bing 壁纸 plasmoid 出现了一个怪现象：开机后当日壁纸**能自动
 - 不拿「系统日期 == 文件名」当选择依据——文件名是保存时刻的日期，00:00 后 Bing 可能还没发布当日图，会出现「日期是今天、内容还是昨天」；改为选最新文件，并用 Bing API 的 `fullstartdate` 校验，未切到当天就限次重试。
 
 **验证时记住 QML 不会热更新**：改完 `main.qml` 不重启 plasmashell 等于没改，运行中的进程加载的还是启动时的旧代码。验证前必须重启，并以进程启动时间确认加载的是新版本。诊断手段推荐两个：备份 `main.qml` 注入 `console.warn` 时序日志（仓库源码不动），以及用 plasmashell 的 D-Bus `evaluateScript` 做无副作用探测。
+
+## GNOME Shell 52：删一个类就能复用旧分支
+
+GNOME Shell 52（开发中）相对 51 只删了一个样式类的使用：`authPrompt.js` 改用 `St.Bin`，不再带 `.login-dialog-input-well` 的 margin 规则。没有新增样式类，登录/锁屏其余类名与 51 一致。
+
+结论是**52 继续复用 `51-0` 分支，不新建 `52-0`**——`.login-dialog-input-well` 在 52 下只是一个无害的失效选择器，多维护一份完整分支纯属负担。
+
+顺着 51 的稳定分支回移了两处细节：
+
+- `_login-lock.scss` 的 `height: 550px` 改 `max-height: 550px`，配合 52 的 `unlockDialog` 自然高度布局；
+- `_entries.scss` 加 `caret-size: 1px`，hint 文本 `margin-left` 从 1px 改 2px——1px 光标加 1px 间距，避免光标和提示文字重叠。
+
+另外补了两处覆盖缺口：`.apps-scroll-view` 缺 `padding: 0`（46+），`.clock-display-box` 的时钟间距规则原本躺在遗留的 `common/_calendar.scss` 里，要迁进活动面板 partial 才能被 40+ 共用。**主题的「看起来没变」不代表样式表没漂移**，逐版本对比上游 JS 的类名用法比看截图可靠。
