@@ -88,6 +88,18 @@ ranzhi 是禅道同厂的 PHP OA，前端还停在 ZUI 1 + jQuery 1.9。这次�
 - **安装器的表名前缀替换会误伤索引名**：给 `cash_trade` 加的索引名 `type_date` 带下划线，被安装器「表名前缀替换」正则当成表名替换，建表在第 28 张失败。正则只该匹配 `CREATE/DROP TABLE` 后面的表名，不能扫所有标识符；
 - **PHP 语法验证走 podman php8.5 镜像**，本机没有 PHP CLI；CSRF/password_hash/系统性 XSS 属于 C 档，要么整体做要么明确不做，别做一半。
 
+## 附七：discuz-410 的安装向导与版本号
+
+一个 PHP 8.5 的 Discuz 4.1.x 维护分支，4.1.3 发布时遇到两个问题。
+
+**安装向导在发布包里丢了。** 本地开发时它还在，打出来的包里没有——Lint 测不出来，只有下载发布包核对文件才发现。补回后在同目录 `AGENTS.md` 加一条硬规则：**禁止自动删除 `install.php`**。发布后要核对包内关键文件，这类缺失是静默的。
+
+**界面版本号有两个来源。** 页脚读的是 `cache_settings.php` 里的缓存值，可能长期不更新；而代码里的版本常量在 `discuz_version.php`。修法是让 `include/common.inc.php` 始终从 `discuz_version.php` 同步 `$version`，实测把测试站缓存里的版本改成 4.1.0，页脚仍显示 4.1.3。
+
+顺带修了一处反复触发的告警：`viewthread.php:12` 重复 `define('CURSCRIPT','viewthread')`，每次访问一条，经 `/redirect.php` 进入时更明显。老论坛的 `define` 告警常被 redirect 链路放大，要看 12 行上下文找重复包含，而不是压掉错误输出。
+
+**重发同版本的正确姿势**：删旧 Release 与 tag，基于新提交（`01beb33`）重建同名 tag 并触发 Actions——tag 不能移动，但「失败且没出资产」的版本可以删了重建。
+
 ## 总结
 
 这两个案例和 Discuz、Delphi 的坑高度重合，但有两件事更突出：

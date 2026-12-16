@@ -184,6 +184,8 @@ overlay 方案的最后一步是"每次上游发 rc 就自动打包"。这里有
 
 0.3.0-rc.2 换了同步方式：`upstream` remote 配成 partial-clone（`blob:none`），`git fetch` 只拉提交与目录树、合并时按需取单个文件。之前 5000 提交的大包反复中断，改成这种方式后 fetch 一次成功，整轮同步（4 个 overlay 文件、verify、tsc、打包）零失败轮次。
 
+0.3.0-rc.3 的构建日志里有两处「警告」，都查清了不是失败：① 上游把 `.env.linux.example` 从普通文件改成符号链接，manifest 记录的 base 是链接目标字符串（39 字节）的哈希，而 apply 从 tar 解压树读文件时跟随链接读到目标内容（405 字节）——修 base 为目标内容哈希。② `Inspect the packaged Office engines` 诊断的 `not found in` 是因为 `app.asar`（245 MB）被 Electron 的 asar shim 当成「asar 内部路径」拦截，probe 读原始文件前设 `process.noAsar` 即可。两处都不影响已发布产物，下次上游新 rc 打包自动带上干净日志。
+
 ## 总结
 
 用 overlay 做跨平台支持，本质是**用"每次构建时校验"换"每次发版时合并"**：

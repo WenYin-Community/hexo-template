@@ -148,3 +148,21 @@ qemu-img convert -O qcow2 windows.qcow2 windows_new.qcow2
 参考 [qemu-img 文档](https://qemu.readthedocs.io/en/latest/tools/qemu-img.html#cmdoption-qemu-img-arg-convert)
 
 转换完成后可以看到 windows_new.qcow2 占用的 KVM 主机存储空间与客户机使用的磁盘空间基本是一致的。然后用新的磁盘镜像文件 windows_new.qcow2 启动客户机即可。
+
+## 项目目录删不掉：subuid 文件
+
+删一个已经停用的项目目录，`rm -rf` 报权限不足，`sudo rm -rf` 也删不掉——先别急着怪权限。
+
+用 `ls -ln` 看所有者：文件属于 **UID 100998**，是 rootless Podman 的 subuid 映射范围。容器运行时以映射用户身份写文件，宿主机上普通用户和 root 都动不了。
+
+解法：
+
+```bash
+# 在 Podman 的 user namespace 里执行删除，不需要 sudo
+podman unshare rm -rf /path/to/project
+```
+
+删之前先 `podman ps -a` / `podman volume ls` 确认没有容器或卷还引用这个路径。这类残留往往是容器早已删除、只剩 `docker/mysql-data` 之类的数据目录（本例 185M）。
+
+一条经验：**删不掉先看 `ls -ln` 的所有者 UID**，落在 100000–165535 区间就是 rootless 容器的映射用户，用 `podman unshare` 处理，别去改归属。
+

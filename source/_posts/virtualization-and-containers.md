@@ -233,3 +233,18 @@ where /r C:\ winfsp-x64.dll
 
 再以前台方式带日志启动，看它卡在哪一步。主机侧的 QEMU 参数里有 `vhost-user-fs-pci tag=...` 只能证明共享设备已经建好，不能证明 guest 里的服务正常。
 
+## VMware Workstation 17.5 在新内核上借用 26.0 模块
+
+VMware 17.5.0 的 `vmmon`/`vmnet` 源码在新内核编译不过：vmnet 引用了 6.5 已移除的 `dev_base_lock`，vmmon 缺 `driver-config.h`。26.0.0 的源码原生兼容新内核，所以做法是**借新版源码 + 伪装接口版本号**：
+
+- 仓库放 26.0.0 的 `vmmon-only/`（`/dev/vmmon`，CPU/内存虚拟化后端）与 `vmnet-only/`（虚拟网络：bridge/hub/NAT/hostonly）；
+- 唯一改动：`vmmon-only/include/iocontrols.h:149`，`VMMON_VERSION` 从 **418 改回 416**——17.5.0 的 `vmware-vmx` 会 ioctl 校验这个接口版本，不匹配就报 `Version mismatch with vmmon module`；
+- 用 `install-dkms.sh` 注册 DKMS（模块版本 26.0.0），内核升级自动重建；脚本内置 416 校验，防止误用未伪装的源码。
+
+实测（Fedora 45 / 7.3.8）：DKMS 对 7.3.7/7.3.8/7.3.9 三内核全部 installed，`modprobe vmmon/vmnet` 成功、`/dev/vmmon` 创建，ioctl 2001 返回 `27262976 = 416<<16`，`vmware-networks --start` 建出 `/dev/vmnet0/1/8`（Bridge/DHCP/NAT/Hostonly 全 running），最小配置启动 `vmware-vmx` 完成 PTSC/SVGA/BIOS 引导、无 Version mismatch。
+
+两个容易踩的细节：
+
+- **`VMMON_VERSION` 是硬校验点**，不是装饰性常量——改源码前先确认目标 vmx 期望的接口版本，改完要重跑安装脚本同步 DKMS 副本；
+- **用 Python 读 ioctl 别传 `bytearray`**：`fcntl.ioctl(fd, 2001, bytearray(4))` 返回的是缓冲区本身（内容是 0），会误判版本为 0；应传 `0` 读返回值。
+
