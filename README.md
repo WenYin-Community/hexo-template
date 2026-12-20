@@ -142,3 +142,7 @@ hexo clean && hexo g -d
 - hexo-generator-searchdb（本地搜索）
 - hexo-excerpt（自动摘要）
 - hexo-deployer-git
+
+## 许可证
+
+MITNC-1.0（[MIT + NO CLAUDE License](https://github.com/the-shop/mitnc)） - 详见 [LICENSE](LICENSE)。
