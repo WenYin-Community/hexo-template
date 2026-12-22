@@ -120,6 +120,22 @@ pgrep -f '/usr/local/bin/dsmon' | xargs kill
 
 **验收前先核对产物。** 连续三次误判都是因为测的不是最新产物：只跑了 `cargo test` 没 rebuild、用了改造前的旧 pkg、`.mo` 没重新 `msgfmt`。每次验收先看版本号与时间戳。
 
+## 十一、大规模优化重构：审查、盲改与 CI 兜底
+
+两个 Rust 桌面项目（余额监控、Markdown 编辑器）在年末各做了一次全仓审查 + 分阶段整改，坑集中在「盲改」和「框架边距」。
+
+**「本机不编译、只交 CI」守住了纪律，却白烧几轮。** 为省时间规定本地只跑 `cargo fmt`、编译测试全交 GitHub Actions。结果类型推断（`E0283`：`0..35` 的 `offset` 未定型 `{integer}` 却传给 `f64::from`）、`Frame` 边距算术、i18n 定长数组计数（`[&str; 191]` 改键后应 199）这类错误本地一个都抓不到，连续几轮推送后 CI 才炸。每轮 Linux 4 分钟、Windows 11~14 分钟，代价很高。盲改场景下必须做更强的静态自检：mock 类型、精确计数、边距公式在纸上核一遍；发版前小步本地冒烟。
+
+**egui `Frame::total_margin` 会多算描边宽度。** `total_margin = inner_margin + stroke.width + outer_margin`，带 `Stroke::new(1.0)` 的卡片实际比预期多 2px；代码在 `frame.show` 外面硬减固定值，于是每张卡宽 2px，锁宽断言 `measured=362`（预期 352 + 5 卡×2px）必挂。正确做法是在 `frame.show` **内部**读 `ui.available_width()` 动态算，而不是在外面减常量。
+
+**即时模式 UI 不锁宽度，靠隐式撑宽必溢出。** 小工具右侧百分比被裁、面板向右溢出、热力图和文字挤在一起，根因是没算 `item_spacing`（每控件间默认 8px，几个控件吃掉几十像素）又依赖 egui 隐式宽度。解法是先算 `panel_width = available_width - PADDING*2` 并 `set_min_size`/`set_max_width` 硬锁，`ScrollArea` 再预留滚动条通道。
+
+**`panic = "abort"` 会让所有 `catch_unwind` 兜底失效。** 一个编辑器项目 release profile 设了 abort，任何越界/非 UTF-8 边界切片直接杀进程丢未保存内容，而 Mermaid 渲染还依赖 `catch_unwind` 防崩——这是崩溃面被放大的前提，整改先拆掉对 `catch_unwind` 的错误依赖。另外「字符索引当字节偏移」导致的多字节切片 panic 是 Rust 编辑器的高频雷区，统一用 `is_char_boundary`/`floor_char_boundary` 守卫。
+
+**SQLite 单连接下的两个陷阱。** 一是「连接风暴」：每次读写都新建连接、重跑 DDL/PRAGMA 和无索引全表 UPDATE，小工具每 2 秒轮询就变成每分钟几百次建连；用 `PRAGMA user_version` 门控迁移 + 复用连接。二是 `sqlclosecheck` 不能机械改成函数级 `defer rows.Close()`——`SetMaxOpenConns(1)` 下，rows 未关闭期间再发查询会自死锁，必须保证「后续还要发查询的 rows 先显式 Close」。配置落盘也要原子：`fs::write` 覆盖固定 `.tmp` 会让并发读到半截 JSON 被改名 `.corrupt`，改成唯一临时名 + `sync_all` + rename。
+
+**Clippy 门禁要区分「历史存量」和「新引入」。** 把 `-D warnings` 直接设成合并门禁，撞上仓库基线几百条历史风格 lint（`too_many_arguments`/`needless_borrow`/`collapsible_if`）会让任何改动都卡死；校准为 `-D clippy::correctness`（保留正确性硬门禁）+ 放宽历史风格项，再靠专项 PR 逐步清零。
+
 ## 总结
 
 Rust 桌面工具开发的坑集中在"**边界条件**"：老旧系统、企业网络环境、高 DPI、跨平台窗口系统，以及多线程数据库访问，每一项都有隐藏的窄路径。策略是：把兼容性约束写进 CI 门禁、把平台差异封装成显式的探测与降级，而不是"出问题再补"。

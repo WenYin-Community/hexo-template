@@ -242,6 +242,22 @@ v1.2.5 的变化拆开看有四项，分散在不同文件：
 
 另有一条插件卸载的清单经验：卸载一个 DSH 插件（`dsh-web-all`）要清**五处**——`package.json` 的 `dependencies`、`dsh.profile.bundles`、`node_modules` 里的 scope 包、`pnpm-lock.yaml` 的引用、`cordis.patch.yml` 的残留条目，外加 `pnpm-workspace.yaml`。漏任何一处，启动时都会被重新挂载；清理完要用启动日志确认「那几个 remote 插件没有再出现」。
 
+## 十九、AI 多 agent 并行改大仓：编排纪律与验证边界
+
+年末用 AI 编程工具（Antigravity）对几个大仓（19 万行的 Go agent、14 万行的 Rust 编辑器）做了「全仓审查 → 分批并行整改」。工具本身很强，但这次真正踩出来的是一套编排纪律。
+
+**互斥文件边界只能防「同文件覆盖」，防不住「跨包编译中断」。** 每轮并行派 4 个子代理、各自只改互不重叠的文件集，但两个 worker 的在途改动仍会打断兄弟 worker 的编译/测试：A 正把字段改成 `atomic.Bool`，`migrate.go` 就报 `cannot use false as sync/atomic.Bool`；B 正把 `Config.sensitiveCache` 改成 `atomic.Pointer`，`config.go` 就报 `undefined: SensitiveDataCache`。守着文件边界的兄弟 worker 也被连累。对策：跨包公开类型/方法**只增不改、向后兼容**，最终由主控在所有 worker 落盘后统一 `go build`/`cargo check` 收口。
+
+**高被引共享文件要「串行收口」，不能并行。** `state.rs`/`app/mod.rs` 这种被大量引用的文件，如果两个子代理并行编辑，会互相踩对方的替换区间，报 `edit N's Target is inside edit M's Target`、整批 `no edits were applied`。做法是给这类文件单独安排一个「串行收口子代理」，等并行批次落定后再统一改。
+
+**「全程禁止本地编译」是纪律，也是代价。** 让所有子代理只静态推理、不跑编译，确实避免了并发编译的资源抢占，但类型/借用/边距/计数这类只有编译器能确认的错误，只能靠 push 后 CI 暴露，于是连吃多轮 CI 返工（`image` 同名模块遮蔽真 crate、`&tab.content` 与 `&mut tab.pipeline_state` 借用冲突、移除 `DerefMut` 后 `tab.path=` 报 E0594）。盲改必须配更强的静态自检。
+
+**子代理的「二手报告」要交叉核实再采信。** 5~8 个并行审查子代理会返回各自的报告，但直接汇总会带偏——主控要逐条回源码抽检关键结论（条件、行号、计数）后才归类，避免把误报当事实写进整改方案。同样，某个子代理长时间无落盘或 `Upstream stream ended` 失败是常态，「派子代理核实」本身耗时不可控，必要时主控直接逐文件收尾。
+
+**别让「安全加固」变成线上事故。** 一个 agent 项目整改时擅加 `Upgrader.CheckOrigin` 同源检查 + CSRF 中间件，把正常的反向代理/代理域名 Origin 全拦死，线上 WebSocket 全部断连（`request origin not allowed`）。教训：安全加固要顾及既有部署形态，没有明确配置时默认放行，而不是一刀切。
+
+**一条正面经验：有参考实现时先对照，别自己试。** 无论 SILK 语音格式还是 CDP 中文注入，「上游/参考项目已经证明不可行或怎么做」的结论，直接读它比反复调试省得多——把调试当探索是最贵的用法。
+
 ## 总结
 
 这 14 类问题有个共同点：它们都不在正常路径上，跑通一次就忘了，直到在生产环境用更难看的样子冒出来。清单放在那里，代码审查和验收时逐条对一遍，比每次重新踩划算。毕竟我已经替你们踩过了。
