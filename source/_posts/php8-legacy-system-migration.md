@@ -244,6 +244,16 @@ mysqli_report(MYSQLI_REPORT_OFF);
 
 > 老建站系统 chanzhiEPS 与 SourceBans++ 的两个案例，已拆到：[PHP 8 下维护老系统（续）：chanzhiEPS 与 SourceBans++](/2026/10/03/php8-legacy-systems-chanzhieps-sourcebans/)。
 
+## 十七、禅道 9.10.7 → 9.11.x：PHP 8.5 崩溃集群与数据库治理
+
+给禅道 9.10.7（9.8.3 内核 + 移植 10.1 界面）做全仓审查整改时，PHP 8.5 兼容和数据库是两片最密的雷区。
+
+**PHP 8 的崩溃集群。** `baseDAO` 在错误分支 `return new PDOStatement()`，而 PHP 8 起 `PDOStatement::__construct()` 是 protected，必抛 `Error`——要自己造轻量空实现替代；`FILTER_SANITIZE_MAGIC_QUOTES`、`FILE_TEXT` 常量已被移除；单参 `parse_str($str)` 要改双参；`PclZip` 那种 PHP4 风格 `function PclZip(...)` 构造函数在 PHP 8 里 `new` 完属性是空的（须改 `__construct`）；`htmlspecialchars(null)`、`count()==0` 当除数等边界会抛错。**审查前先扫「已移除常量 / 已删除函数 / 单参 parse_str / PHP4 构造」四类，命中率高。**
+
+**数据库三件套：引擎、字符集、列宽。** 62 张表里 59 张是 MyISAM——**事务根本不生效**（回滚、行锁全无效），必须转 InnoDB；全库 3 字节 `utf8`(utf8mb3) 存 emoji 会静默截断，要转 utf8mb4；`zt_user.password` 还是 `char(32)`，而 SSO 写入的 bcrypt 有 60 字节（这条上个月已在别的项目踩过）。**「先扩列、再转引擎/字符集、补主键和复合索引」要放进升级脚本 `execute()` 顶部做成幂等**、`db/zentao.sql` 同步，转前核对索引列名和主键按实际列定义，否则 DDL 报错。
+
+**一个「静默失败」的线上坑。** 上线迁移给认证中心新加了 `users.token_version` 列，但生产库还没这列——事务里 `UPDATE users SET token_version=token_version+1` 抛 `Unknown column` 让整个事务回滚，而页面又漏渲染 `$error`，现象就是「点保存啥也没发生」。迁移前用 `SHOW COLUMNS`（带缓存）探测列存在再决定是否写，并补错误提示。
+
 ## 总结
 
 Discuz 2.5 与 Delphi 7 两次移植加起来，最难的是三类问题：

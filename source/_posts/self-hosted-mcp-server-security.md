@@ -118,6 +118,16 @@ if (!js::confirm('确定删除吗？')) die(js::alert('已取消'));
 - **密钥权限收紧到 600**，并且 `.env` 不进版本库；
 - **工具名要稳定**：改名会让已配置的客户端全部失效。
 
+## 九、认证绕过与 RCE：双重 parse_str 与反射调用
+
+给一个 PHP 老系统（禅道 9.10.7）做全仓安全整改时，MCP 模块上连着踩到几个真实可用的洞，都值得单独记。
+
+**`parse_str` 二次解析把认证绕过。** `checkToken()` 先用 `parse_str` 解出 `actor`，再把它拼进 `owner=system&module=mcp&section=keys&key=<actor>` 交给 `settingModel::getItem()`——而 `getItem()` 内部又对整串 `parse_str` 一次。后解析的 `owner/module/section/key` 覆盖前面的，攻击者只要把 `actor` 构造成能重定向到「已知取值的配置项」（比如 `system.common.global.cron=1`），就能算出合法的双 MD5 签名。**把用户输入解码后拼进查询串再解析，是典型的自伤**；改成 DAO 参数化直查、别再二次 `parse_str`。
+
+**反射任意 model 方法 = RCE。** `api` 模块的 `getModel` 端点 `call_user_func_array` 反射调用任意 `module/method`，而权限种子把 `('api','getModel')` 默认授予了普通组；配合 `editor` 模块的 `save`（会主动还原被拆分的 `eval/system/exec` 函数名再 `file_put_contents`）可以直接写 WebShell，或调 `apiModel::sql()` 抄走 `zt_user`（含 MCP 密钥）。**应用层必须硬禁用这类反射入口**（`enableLegacyApi`/`enableEditor` 默认 false、按方法粒度白名单），并把它从默认权限种子里删掉。
+
+**匿名端点遍历附件。** `isOpenMethod()` 无条件放行 `file/read`，`read()` 又不校验登录与 `objectType/objectID`，按自增 fileID 遍历就能下载全站私密附件。逐个把「历史开放方法」重新按 `hasPriv` + 对象 ACL 过一遍，是这类老系统审查的必做项。
+
 ## 总结
 
 自建 MCP 服务端的难点集中在三处：
