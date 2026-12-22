@@ -1,0 +1,22 @@
+<div class="theme-toggle-wrap" style="position:fixed;right:16px;bottom:16px;z-index:999;">
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换亮色/暗色模式">🌙 暗色</button>
+</div>
+<script>
+  (function() {
+    var btn = document.getElementById('theme-toggle');
+    function update() {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      btn.textContent = dark ? '☀️ 亮色' : '🌙 暗色';
+    }
+    btn.addEventListener('click', function() {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      update();
+    });
+    update();
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function() {
+      if (!localStorage.getItem('theme')) update();
+    });
+  })();
+</script>

@@ -1,0 +1,15 @@
+<script>
+  (function() {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    function current() {
+      return localStorage.getItem('theme') || (mq.matches ? 'dark' : 'light');
+    }
+    function apply() {
+      document.documentElement.setAttribute('data-theme', current());
+    }
+    apply();
+    mq.addEventListener('change', function() {
+      if (!localStorage.getItem('theme')) apply();
+    });
+  })();
+</script>
