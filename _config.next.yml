@@ -108,6 +108,7 @@ menu:
   模型情报: /model-intel/ || fa fa-flask
   archives: /archives/ || fa fa-archive
   投稿: /submission/ || fa fa-paper-plane
+  读者来稿: /categories/读者来稿/ || fa fa-users
   #schedule: /schedule/ || fa fa-calendar
   #sitemap: /sitemap.xml || fa fa-sitemap
   #commonweal: /404/ || fa fa-heartbeat
