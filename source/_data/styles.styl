@@ -463,3 +463,22 @@ html[data-theme='dark'] .footer {
     border-radius: 0;
   }
 }
+
+// ---- 移动端顶部主题按钮：适配品牌栏深紫背景 ----
++mobile() {
+  .btn-theme-toggle {
+    background: rgba(255, 255, 255, .1);
+    border-color: rgba(255, 255, 255, .36);
+    color: #fff;
+  }
+
+  .btn-theme-toggle:hover {
+    background: rgba(255, 255, 255, .2);
+    border-color: #fff;
+  }
+
+  html[data-theme='dark'] .btn-theme-toggle {
+    border-color: rgba(255, 217, 125, .5);
+    color: #ffd97d;
+  }
+}
