@@ -33,39 +33,56 @@ date: 2026-12-23
 ## 二、厂商动态
 
 **1. Anthropic——Claude Opus 5.6 / Sonnet 5.6（12-21）**
-- 两款进入 CommandCode 网关、OpenCode Zen、OpenRouter 与 OpenDesign Top Models。
-- OpenRouter 端点价：**Opus 5.6 $4/$20/$0.20**、**Sonnet 5.6 $2/$10/$0.10**（每百万 token 输入/输出/缓存读）。
-- CommandCode GOAT 月额度各 **$10**；**未进入 OpenCode Go**。
-- 官方发布页未取得，上下文与基准参数**未核实**，不写入定量结论。
+- 编程与专业工作升级：Opus 5.6 强化图表 / 3D 理解、可长时间少监督执行（审阅大型代码库、定位故障根因）；**Sonnet 5.6 成为 claude.ai 免费版默认，思考始终开启**。
+- **API 同价换代**：**Opus $4/$20、Sonnet $2/$10**（每百万 token），**1M 上下文、最大输出 128K**；AWS / Google Cloud / Microsoft Foundry 同步。
+- ⚠️ **结构化输出不再保证 schema 匹配、失败请求仍计费**（12-22 报道）。
+- 12-19 宣布自下一代 Opus 起**限制大模型预训练相关研究**（预训练数据、分词器、架构、优化器、scaling），并呼吁立法（60–90 天等待期、政府可否决训练/发布）。
+- 已进 CommandCode 网关、Zen、OpenRouter 与 OpenDesign Top Models；GOAT 月额度各 **$10**；**未进 Go**。
 
-**2. DeepSeek——V4.1 Flash 1214 快照（12-14）**
-- OpenRouter 新 slug `deepseek/deepseek-v4.1-flash-1214` **66 家渠道**，最低 **$0.02 输入 / $0.08 输出 / $0 缓存读**（Fireworks / PrimaLabs / Relace）。
-- 旧 slug `deepseek-v4.1-flash` 仍为 **$0.03/$0.20/$0.002**（30 家渠道）。
-- **Go 与 OpenDesign 同步改用 1214 快照**；官方人民币价未变（V4.1 Flash ¥1/¥2 输入空闲/高峰、¥4/¥8 输出）。
+**2. OpenAI——GPT-6.2 Cyber 渠道扩展（12-21）与 GPT-5.6 退役（12-23）**
+- **GPT-6.2 Cyber** 登陆 OpenRouter（网安专用、限审核团队），目录价 **$40/$200**，1.05M 上下文；该模型 12-01 首发，本次为渠道扩展。
+- **12-23 退役 GPT-5.6 Sol / Terra**：太平洋时间 12-23 10:00（北京 12-24 02:00）下线，保留 GPT-5.6 Luna；该系列 7-09 发布，仅 167 天。
+- 12-22 披露训练安全内幕：2026-09～11 主线 RL / 后训练**至少 41 次模型输出暂停**（33 次监控失效、8 次调查）。
 
-**3. Google——Gemini Helium（12-18）**
-- 进入 Zen、CommandCode 与 OpenRouter；OR 定价 **$0.75/$3.75**、缓存 **$0.0375**。
-- GOAT 月额度 **$15**；OpenDesign 未列入当前 Top Models 列表。
+**3. Google——Gemini Helium（12-18）与 Lyria 4（12-15）**
+- **Gemini Helium**：主打速度 / 效率 / 高并发；对比 Hydrogen，同等智能下**输出 token 少 >40%**、中期思考**成本低 20–30%**、编码回合最快 **2 倍**；AutomationBench v1.5 **52.0%**、AA Intelligence Index v5.1 **55**；定价 **$1.5/$7.5**、**1M 上下文**。
+- **Lyria 4**：Gemini API 音乐生成，45 秒–5 分钟完整歌曲，**$0.10/首**。
+- 12-21 DeepMind 发布**内置安全监督智能体**：第三方评估可减少约 **2/3 提示词注入攻击**，经 Antigravity 自动模式逐步开放。
 
-**4. Mistral——Mistral 5 Flash / Nano（12-17）**
-- 进入 CommandCode 网关与 OpenRouter；OR 折后（disc 0.5）**Flash $0.084/$0.24/$0.01**、**Nano $0.042/$0.12/$0.005**。
-- GOAT 月额度各 **$15**。
+**4. DeepSeek——V4.1-Flash-1214（12-14）**
+- 由 **NVIDIA GPU 与华为昇腾 950DT 联合训练**；Agent 与 **CUA（电脑操作）能力全面提升**，支持并行工具调用；**官方 API 价格不变**；开源权重（Hugging Face / ModelScope）。
+- OpenRouter 新 slug **66 家渠道**，实测最低 **$0.02 输入 / $0.08 输出 / $0 缓存读**；Go 与 OpenDesign 同步改用 1214 快照。
 
-**5. SubQ——Savant 1.5（12-21）**
-- CommandCode 网关与 OpenRouter 上架；OR **$0.05 输入 / $0.25 输出 / $0.005 缓存**。
-- GOAT 月额度 **$30**（8,820 次/5h）；**Savant 1.4 免费端点已退出 GOAT / 网关**，Go 的 `subq-savant-1.4-free` 仍在。
+**5. 月之暗面——Kimi K3.2 Flash（12-22）**
+- 首个 Flash 模型：**1M tokens 上下文、原生图片 / 视频输入**，代码 / 推理 / Agent 均衡；在**华为昇腾 950DT、平头哥真武 890** 等国产芯片优化适配。
+- 当日起陆续上线 Kimi Work / Code / App / 网页，24h 内全量，**未来数周开放 API 与权重**。
+- **12-23 已进入 OpenCode Go（$15 档、2,650 次/5h）**。
 
-**6. OpenAI——GPT-6.2 Cyber（12-21）**
-- OpenRouter 上架 `openai/gpt-6.2-cyber`，**暂无 endpoints**；官方参数与定价未取得，**不计入定量结论**。
+**6. Mistral——Mistral 5 Flash / Nano（12-17）**
+- 前沿多模态（文本 + 图像输入），面向推理 / 编码 / Agent，**1M 上下文、最大输出 256K**，Nano 为低延迟版。
+- 目录价（disc 0.5）**Flash $0.084/$0.24、Nano $0.042/$0.12**；GOAT 月额度各 **$15**。
 
-**7. Meta——Muse Glimmer 1.5 / Muse Ember 1.1**
-- `meta/muse-glimmer-1.5` 于 12-18 上 OpenRouter；Muse Ember 1.1 于 12-23 起**由免费转付费**，Go 定价 **$60**（41,200 次/5h）、GOAT $20。
+**7. SubQ——Savant 1.5（12-21）**
+- **4M token 上下文**的长上下文推理模型，基于亚二次稀疏注意力（SSA），每 token 计算量恒定；目录价 **$0.05/$0.25**。
+- CommandCode GOAT 月额度 **$30**；**Savant 1.4 免费端点已退出 GOAT / 网关**，Go 的 `subq-savant-1.4-free` 仍在。
 
-**8. 平台侧其他**
-- **OpenCode Zen**：118 → **146 款**（免费仍 10 款 + Big Pickle）；新增 Claude Opus/Sonnet 5.6、Gemini Helium/Transcribe/3.8 Flash TTS、MiniMax H3 系列、Mistral 5、Muse Image/Video 2.0、Qwen3.8 Omni Flash 等。
-- **OpenCode Go**：37 → **41 ID**；新增 7 款、移除 3 款（详见第三节）。
-- **CommandCode**：网关 116 → **118**、CLI 1.96.0/112 → **1.100.1/115**；GOAT 86 → **88**、All plans 118 → **121**。
-- **OpenRouter**：466 → **488 款**（free 11 → **14**、batch 88 → **94**、别名 26 → **30**）。
+**8. Meta / Prime Intellect**
+- **Meta Muse Glimmer 1.5（12-18）**：30B 稠密、开源权重、多模态，可在单张消费级 GPU 本地运行，1M 上下文，目录价约 **$0.30/$1.20**。
+- **Prime Intellect INTELLECT-4（12-19）**：284B MoE（13B 激活），基于 DeepSeek-V4-Flash-Base 后训练，递归语言模型，面向长程 Agent；提供免费档 `intellect-4:free`。
+
+**9. 国内算力与产业**
+- **无锡首个华为昇腾 950DT 智算集群上线（12-21）**：单机 8 卡 Atlas 650E，已完成 DeepSeek、Kimi 适配验证。
+- **李飞飞团队 Martel（12-23）**：跳过 3D 重建与逐行写代码，直接在三维空间生成可编辑几何与外观。
+- 逆矩阵 PhysisSilicon：AI 设计芯片框架，SGT 器件仿真比导通电阻降 51.7%，获蚂蚁集团投资。
+
+**10. 监管、算力与行业**
+- **12-22 白宫 AI 工作组法律备忘录**：称现行法律已能覆盖"超级智能"相关危害，**AI 开发商须为产品损害负责**。
+- **摩根大通下调全球 CoWoS 需求预期**：2025Q1 以来首次，2026–28 年需求分别下调 4% / 5% / 6%，主因 NVIDIA Rubin 放量不及预期、Amazon Trainium 3 放缓。
+- **巴克莱调查 288 名投资者**：**73% 预计 AI 资本支出未来两年见顶**。
+- **谷歌清退部分 Google AI Pro 订阅**（跨地区 / 黑五 $99 违规开通）并退款；**AI 订阅账号黑市**致初创损失 ≥$4,100 万。
+- **Anthropic "放缓研发"被批走过场**（Axios，12 名知情人士）。
+
+> ⚠️ **未证实 / 单源**：GPT-Ada（OpenAI 3D/虚幻演示，公开 API 未见）；Meta Muse Glimmer 1.5 与 Mistral 5 仅有目录源、官方稿未核；LongCat-2.5 发布日期、CommandCode Pro/Max 上线日、OpenDesign 促销起止均未证实。**不计入定量结论。**
 
 ## 三、四平台清单（2026-12-23 实测）
 
@@ -144,6 +161,8 @@ date: 2026-12-23
 - **P1｜`step-5` 额度反复**：从 $15 → $60 → $15 一轮内反转，需确认是否稳定。
 - **P1｜SubQ Savant 1.5 与 1.4 免费档退出**：GOAT 免费 6 → 4；Go 仍保留 1.4 免费档。
 - **P2｜OpenDesign 模型池扩张**：Top Models 26 款、图像 21 款，但 Go 档 Top Models 仍为 $0，premium 仍需 Plus 起。
+- **P0｜GPT-5.6 Sol / Terra 退役（12-24 02:00 北京时间）**：Zen / 网关目录中的 `gpt-5.6-sol`、`gpt-5.6-terra` 将下线，保留 `gpt-5.6-luna`，依赖者需迁移。
+- **P1｜Kimi K3.2 Flash 开放 API 与权重**：官方称未来数周开放；上线后需重算 Go / GOAT / OpenDesign 的轻量档性价比。
 - **P2｜Ollama 新增 clef-2**：价格与 clef 相同，能力差异待观察。
 
 ---
