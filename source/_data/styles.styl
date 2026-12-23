@@ -287,11 +287,17 @@ body {
   margin: 12px 12px 0;
 }
 
+.site-nav {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
 .menu {
-  background: var(--content-bg-color);
-  border: 1px solid var(--wy-border);
+  background: linear-gradient(160deg, #3b2266 0%, #4a2c82 45%, #6f42c1 100%);
+  border: 0;
   border-radius: 16px;
-  box-shadow: var(--wy-shadow-card);
+  box-shadow: 0 12px 28px rgba(59, 34, 102, .2);
 }
 
 .sidebar-inner {
@@ -303,10 +309,7 @@ body {
 }
 
 .site-title {
-  font-family: $font-family-headings;
-  font-size: 1.35em;
-  font-weight: 700;
-  letter-spacing: .03em;
+  font-family: $font-family-logo;
 }
 
 .menu {
@@ -315,6 +318,7 @@ body {
 
 .menu .menu-item a {
   border-radius: 10px;
+  color: rgba(255, 255, 255, .92);
   font-weight: 500;
   padding: 9px 14px;
   transition: background-color .2s ease, color .2s ease;
@@ -322,12 +326,12 @@ body {
 
 .menu .menu-item a:hover,
 .menu .menu-item a.menu-item-active {
-  background: rgba(111, 66, 193, .08);
-  color: #6f42c1;
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
 }
 
 .main-menu .menu-item-active::after {
-  background: #6f42c1;
+  background: rgba(255, 255, 255, .75);
 }
 
 html[data-theme='dark'] .menu .menu-item a:hover,
@@ -367,10 +371,7 @@ html[data-theme='dark'] .menu .menu-item a.menu-item-active {
 }
 
 .posts-expand .post-title {
-  font-family: $font-family-headings;
-  font-size: 1.5em;
-  font-weight: 700;
-  letter-spacing: .01em;
+  font-family: $font-family-posts;
 }
 
 .posts-expand .post-title-link {
@@ -404,7 +405,7 @@ html[data-theme='dark'] .posts-expand .post-title-link:hover {
 .post-body h5,
 .post-body h6 {
   color: var(--wy-heading);
-  font-family: $font-family-headings;
+  font-family: $font-family-posts;
 }
 
 .post-button .btn {
