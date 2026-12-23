@@ -1,9 +1,16 @@
 {%- if post.author %}
+{%- set author_url = post.author_url or (post.author == '学姐大人' and 'https://github.com/wenyinos') %}
 <span class="post-meta-item">
   <span class="post-meta-item-icon">
     <i class="far fa-user"></i>
   </span>
   <span class="post-meta-item-text">作者</span>
-  <span itemprop="author" itemscope itemtype="http://schema.org/Person"><span itemprop="name">{{ post.author }}</span></span>
+  <span itemprop="author" itemscope itemtype="http://schema.org/Person">
+    {%- if author_url %}
+    <a href="{{ author_url }}" rel="author" target="_blank" itemprop="url"><span itemprop="name">{{ post.author }}</span></a>
+    {%- else %}
+    <span itemprop="name">{{ post.author }}</span>
+    {%- endif %}
+  </span>
 </span>
 {%- endif %}
