@@ -258,6 +258,19 @@ v1.2.5 的变化拆开看有四项，分散在不同文件：
 
 **一条正面经验：有参考实现时先对照，别自己试。** 无论 SILK 语音格式还是 CDP 中文注入，「上游/参考项目已经证明不可行或怎么做」的结论，直接读它比反复调试省得多——把调试当探索是最贵的用法。
 
+## 二十、给 AI agent 接第三方 CLI 工具：PATH、凭证与群聊只读
+
+给一个 Go 写的 agent 运行时接入 B 站与小红书（社区已用 uv 装了 `bili` / `xhs` 两个 CLI），坑不在调用本身，而在「运行时环境」与「权限边界」。
+
+**CLI 走原生工具的子进程，别走 `exec` 工具。** 用户的 `exec` 沙箱把工作区外目录限制了，而且有 deny 正则，调起来会被权限拦截。正确做法是每个平台写一个原生工具，内部 `exec.CommandContext` 固定 argv 直接调用 `bili` / `xhs`，不经过 shell、不接受模型拼命令字符串；位置参数里拒绝 `-` 开头，路径参数校验 workspace 边界。
+
+**systemd 用户服务的 PATH 只有 `/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin`。** `uv tool install` 把 CLI 装在 `~/.local/bin`，`exec.LookPath` 直接找不到（报 `executable file not found in $PATH`）。光在 shell 里 `which` 得到不算数——要在服务进程里解析：优先 `PATH`，找不到再回退 `$XDG_BIN_HOME`、`~/.local/bin`、`~/.local/share/uv/tools/bin`，并把用户目录追加进子进程 `PATH`。更隐蔽的一层：`os.UserHomeDir()` 在 Linux 上只看 `$HOME`，systemd 单元被杀掉 `HOME` 时直接失败，要再回退 `os/user.Current().HomeDir`（passwd/NSS）。
+
+**登录凭证由 CLI 自己管，但扫码要区分「有没有浏览器」。** `bili login` 能在终端出二维码、写 `qrcode.png`；`xhs login --qrcode` 固定走 Camoufox 浏览器，无头服务器会卡在下载/启动浏览器。小红书有纯 HTTP 的 `qrcode_login(prefer_browser_assisted=False)`，用其 venv 的 Python 包一层替换终端显示函数即可出码。登录/退出/写入只许私聊，群聊只读——判据用可信的 `ChatKind`，而不是模型参数。
+
+**Cookie 登录是把双刃剑。** 用户把 Cookie 粘到聊天窗口、模型经工具参数转发，会进会话历史；所以工具日志、错误、返回值都必须脱敏，只留动作名/计数/错误码；写凭证要临时文件 + 0600 + rename，失败回滚原文件。
+
+
 ## 总结
 
 这 14 类问题有个共同点：它们都不在正常路径上，跑通一次就忘了，直到在生产环境用更难看的样子冒出来。清单放在那里，代码审查和验收时逐条对一遍，比每次重新踩划算。毕竟我已经替你们踩过了。

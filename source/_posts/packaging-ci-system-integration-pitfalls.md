@@ -128,6 +128,19 @@ tags:
 
 另一个容易白干的点：**GitHub Actions 和 COPR 的分工要先问清**。是 Actions 生成 spec 提交给 COPR、COPR 自己拉源码构建，还是本地打好 RPM 再上传？两者的 spec 写法和依赖处理完全不同。这次先把 5 个问题（项目名、构建方式、触发时机、凭据名、EPEL/CRB 仓库权限）列出来确认，确认「不是这套分工」后直接取消，没有留下半成品。
 
+## 八、发布门禁与仓库改名的几件小事
+
+**发布工作流的 lint 比 PR CI 更严。** 一个项目 PR 全绿、发版却在 `Full-repo strict Go lint` 上红：发版用了 `--no-config --default=none --enable=...unused,wastedassign` 的全仓变体，而 PR 只跑默认配置。发版前要在本地把同一套严格规则跑一遍。
+
+**`golangci-lint fmt` 无参会格式化全仓。** 它按配置把 gci/gofiles/golines 应用到所有文件，一次改掉 61–114 个与任务无关的文件；要么只对改动文件 fmt，要么整体提交单独一笔纯格式化。
+
+**本地 `tsc --noEmit` 不等于 CI 的 `tsc -p tsconfig.app.json`。** project references 下默认命令只检查根 tsconfig，漏掉子项目里的缺失 import（`launcherFetch` 未导入），结果本地通过、CI 的 Web 与 Docker job 全红。
+
+**仓库改名要先改远端。** 本地 `origin` 先改成新名字再 push 会报 `Repository not found`；先 `gh repo rename -R org/旧名 新名 --yes`，再改本地 `remote.origin.url`。改名涉及的文件不止 README：页脚、后台语言包、安全报告文档、容器挂载路径、样式引用链。
+
+**`pnpm audit` 被 `continue-on-error` 吞掉后。** 改成阻断的那一刻会暴露上百个漏洞，执行策略（升级依赖或豁免）要先定；再把门禁放回去。
+
+
 ## 总结
 
 打包与分发的坑有两类：**CI 的"静默吞"**（产物丢失但 CI 绿色、re-run 不生效、未提交的改动没进包）与**发行版差异**（包名规则、LTO 默认值、工具链版本）。对策是：CI 里对关键产物加显式断言、本地容器先行复现、把"打包前的状态检查"（已提交、版本号一致）做成脚本。

@@ -1,250 +1,91 @@
 ---
-title: "虚拟化与容器合集"
+title: "Plasma 主题、壁纸与 Winamp 皮肤"
 author: "学姐大人"
-date: 2023-05-17
+date: 2023-06-27
 categories:
   - "开发工具"
 tags:
-  - "virtualization"
-  - "kvm"
-  - "docker"
-  - "podman"
-  - "linux"
+  - "kde"
+  - "desktop"
+  - "theme"
+  - "wallpaper"
+  - "skin"
 ---
 
-QEMU/KVM、Podman 环境里装 Docker、嵌套虚拟化，以及老式虚拟机的安装记录。
+> 本文是《[桌面环境与输入法合集](/2023/06/27/desktop-environment-and-ime/)》的续篇，记录 KDE 主题圆角、GTK 主题移植、Winamp 皮肤格式，以及 Plasma 壁纸组件的坑。
 
-<!-- more -->
+## KDE 主题的窗口圆角：`mask-*` 不是外形
 
-<a id="linux-qemu-kvm-virt-manager"></a>
+改 Aurorae 窗口装饰时常会误以为 `mask-*` 是「窗口外形遮罩」，其实在 Plasma 6.8 / KDecoration3 里：
 
-## Linux install qemu-kvm and virt-manager
+- `mask-*` 经 `KSvg::FrameSvg::mask()` 调用 `setBlurRegion()`，**只定义模糊区域的形状**；
+- 窗口外形和圆角由 `decoration-*` 角部元素决定（`decoration-topright` / `right` / `bottomright` 等）；缺的角靠 FrameSvg 镜像回退，实测正常；
+- **最大化窗口本来就不绘制圆角**，截最大化窗口无法验证圆角，必须用非最大化窗口实测；
+- 底部 4px 圆角肉眼看起来像直角，要用 XML 精确解析 + 高分辨率像素验证，不能靠截图目测。
 
-1、更新软件源
+还有一个几何约束：**圆角半径不能超过边框厚度**。想把底角从 4px 加到 12px，必须同步把 `BorderBottom` 从 4 加到 12、`PaddingBottom` 相应减小、底边条加厚，否则窗口底部会多出一条深色边。改之前先想清楚视觉代价。
 
-```
-sudo apt-get update
-```
+另外，4 个 `look-and-feel/*/contents/defaults` 里的 `library=org.kde.kwin.aurorae` 在 Plasma 6.8 已过时，实际插件是 `org.kde.kwin.aurorae.v2`。因为本机 `kwinrc` 早已是 v2 值，所以**不报错、静默失效**，只有重装主题才会把旧值写回。
 
-2、安装 virt-manager和依赖：
+## GTK 主题在 FreeBSD 上的安装脚本
 
-`sudo apt-get install virt-manager qemu-system libvirt-bin qemu-kvm libvirt-dev`
+把 Linux 上的 `install.sh` 直接搬到 FreeBSD 会立刻失败：bash 数组、`[[ ]]`、`sed -i` 需要扩展名、`&>` 重定向，FreeBSD 的 sh 和 BSD sed 都不认。做法是另写一个 POSIX `sh` 脚本，自包含编译与安装：
 
-`sudo dnf group install virtualization`
+- `sassc` 只检测并提示 `pkg install sassc`，不代装依赖；
+- 默认用户级安装，`-s` 走系统级；
+- 没有 GNOME Shell 时跳过 Shell 主题，其余 GTK / Metacity / XFWM4 / Plank / Cinnamon 照常安装；
+- GNOME 检测要放在参数解析之后，否则 `-h` / `-u` 也会打印「未找到 gnome-shell」；
+- 卸载测试有破坏性（`-u` 会把已有的同名主题一起删掉），做之前先确认能重装恢复。
 
-3.启动下列服务（Fedora）：
+## Winamp 皮肤格式：能塞什么、不能塞什么
 
-```
-virtinterfaced.socket
-virtnetworkd.socket
-virtnodedevd.socket
-virtnwfilterd.socket
-virtproxyd.socket
-virtqemud.service
-virtsecretd.socket
-virtstoraged.socket
-```
+把千千静听（TTPlayer）的 `.skn` 转成 Audacious 能用的 `.wsz`，先要接受一个事实：**这个格式对矢量图一无所知**。
 
-4.添加用户组：
+- 插件只识别 `.bmp` / `.png` / `.xpm`（`skins_util.cc`），不支持 SVG，也没有 `@2x` 之类的倍率加载机制；
+- `double_size` 只是把整窗按整数倍放大，不是高清资源；
+- 主窗口固定按 275×116 绘制，`skin.hints` 里的多数位置项只解析、不生效。
 
-`sudo usermod -a -G libvirt ${USER}`
+所以「BMP 转 SVG 以获得高分辨率」这条路在运行时收益为零。可行的做法是：**生成 SVG 母版用做源资产，离线渲染 1x/2x PNG 装进 `.wsz`**，布局保留原皮肤的绘制风格、控件位置重排到 Winamp 标准坐标。
 
-<a id="install-docker-on-support-podman-only"></a>
+另一个容易误判的地方是「旧皮肤过时了」。Audacious 对缺失的位图有不少兜底：`balance` 可以由 `volume` 代替、`nums_ex` 由 `numbers` 代替、`eq_ex` 可选。先读加载器规则再决定清理，否则会把 95 个还能用的皮肤全删掉。转换完的验收也很直接：所有 PNG 能被 GdkPixbuf 解码、尺寸符合 Winamp 2.x 规范、日志里没有 `Skin does not contain` / `Unable to load skin`。
 
-## 在仅支持Podman的系统（如RHEL/Rocky）中安装Docker
+## Plasma 壁纸组件：开机后当日壁纸不切换
 
-Docker 是一个应用程序，它使在容器中运行应用程序进程变得简单和容易，这就像虚拟机一样，只是更便携，更资源友好，更依赖于主机操作系统。有关 Docker 容器的不同组件的详细介绍，请查看 [Docker 生态系统：通用组件介绍](https://www.digitalocean.com/community/tutorials/the-docker-ecosystem-an-introduction-to-common-components)。
+Bing 壁纸 plasmoid 出现了一个怪现象：开机后当日壁纸**能自动下载**，但桌面不切换，必须右键「刷新今日壁纸」；跨午夜/开机时序下更明显。
 
-在本教程中，您将学习如何在现有的 Rocky Linux 9 安装上安装和使用它。
+**根因有两层，第一层很隐蔽。** `Plasma5Support.DataSource` 的 `executable` 引擎对**相同命令的 source 去重**：开机时第一次 `find` 还没返回，下载回调又去连 `listArchiveFiles()`，第二次连接被引擎静默吞掉——第二个 `find` 从未执行，文件列表永远缺今日文件。日志时序可以实锤：下载回调 12:04:28.059，首次 find 返回 12:04:28.076，第二次 find 从未出现。同一调用里的 `disconnect + connect` 也会被合并，别指望「断开再连」能绕过去。
 
-Rocky Linux 9 服务器的非 root 用户使用 [Rocky Linux 9 的初始设置指南设置了 `sudo` 权限](https://www.digitalocean.com/community/tutorials/initial-server-setup-with-rocky-linux-9)，解释了如何设置。
+第二层是重试语义：开机瞬间网络未就绪导致下载失败后，`lastDownloadDate` 已经被置位，当天不再尝试——一次失败锁死一整天。
 
-本教程中的所有命令都应以非 root 用户身份运行。如果该命令需要 root 访问权限，则它将以 `sudo` 开头。[Rocky Linux 9 的初始设置指南](https://www.digitalocean.com/community/tutorials/initial-server-setup-with-rocky-linux-9) 解释了如何添加用户并为他们提供 sudo 访问权限。
+**修复思路**：
 
-## 安装 Docker
+- 发起下载时记录 `pendingDownloadFile`，回调不再用「回调时刻」重新拼日期（跨午夜安全）；
+- 下载成功**立即把文件并入列表并选最新文件**，不等可能被去重的第二次查询；
+- 下载失败清空当日标记，Timer 每分钟重试；
+- 不拿「系统日期 == 文件名」当选择依据——文件名是保存时刻的日期，00:00 后 Bing 可能还没发布当日图，会出现「日期是今天、内容还是昨天」；改为选最新文件，并用 Bing API 的 `fullstartdate` 校验，未切到当天就限次重试。
 
-Rocky Linux 9 官方存储库中提供的 Docker 安装包可能不是最新版本。要获得最新和最好的版本，请从官方 Docker 存储库安装 Docker。本节将向您展示如何做到这一点。
+**验证时记住 QML 不会热更新**：改完 `main.qml` 不重启 plasmashell 等于没改，运行中的进程加载的还是启动时的旧代码。验证前必须重启，并以进程启动时间确认加载的是新版本。诊断手段推荐两个：备份 `main.qml` 注入 `console.warn` 时序日志（仓库源码不动），以及用 plasmashell 的 D-Bus `evaluateScript` 做无副作用探测。
 
-首先，让我们更新包数据库：
+## GNOME Shell 52：删一个类就能复用旧分支
 
-```bash
-sudo dnf check-update
-```
+GNOME Shell 52（开发中）相对 51 只删了一个样式类的使用：`authPrompt.js` 改用 `St.Bin`，不再带 `.login-dialog-input-well` 的 margin 规则。没有新增样式类，登录/锁屏其余类名与 51 一致。
 
-接下来，添加官方 Docker 仓库：
+结论是**52 继续复用 `51-0` 分支，不新建 `52-0`**——`.login-dialog-input-well` 在 52 下只是一个无害的失效选择器，多维护一份完整分支纯属负担。
 
-```bash
-sudo dnf config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
-```
+顺着 51 的稳定分支回移了两处细节：
 
-虽然 Docker 没有 Rocky Linux 特定的存储库，但 Rocky Linux 基于 CentOS，可以使用相同的存储库。添加存储库后，安装 Docker，它由三个包组成：
+- `_login-lock.scss` 的 `height: 550px` 改 `max-height: 550px`，配合 52 的 `unlockDialog` 自然高度布局；
+- `_entries.scss` 加 `caret-size: 1px`，hint 文本 `margin-left` 从 1px 改 2px——1px 光标加 1px 间距，避免光标和提示文字重叠。
 
-```bash
-sudo dnf install docker-ce docker-ce-cli containerd.io
-```
+另外补了两处覆盖缺口：`.apps-scroll-view` 缺 `padding: 0`（46+），`.clock-display-box` 的时钟间距规则原本躺在遗留的 `common/_calendar.scss` 里，要迁进活动面板 partial 才能被 40+ 共用。**主题的「看起来没变」不代表样式表没漂移**，逐版本对比上游 JS 的类名用法比看截图可靠。
 
-安装完成后，启动 Docker 守护进程：
+## 86Box 里的 Windows 3.2：IE 与 Netscape 联网排障
 
-```bash
-sudo systemctl start docker
-```
+**宿主机 `systemd-resolved` 会让 86Box SLiRP 的 DNS 转发失效。** 86Box 的 SLiRP 用 `10.0.2.3` 做 DNS，宿主 `/etc/resolv.conf` 指向 `127.0.0.53` 时虚拟机打不开域名，直连 IP 却能通——把虚拟机内 DNS 改成 `223.5.5.5`/`114.114.114.114` 即可。
 
-验证它是否正在运行：
+**开机 IE 报 `runonc16.exe`/`winsock.dll`：** IE 5.0 16 位安装残留，`WIN.INI` 的 `run=` 仍在加载已清空的程序目录——在二进制编辑时保留 GB2312 与 CRLF、改完字节级回读校验。
 
-```bash
-sudo systemctl status docker
-```
+**卸载 IE 5 会把拨号驱动删掉：** 卸载程序把 AUTOEXEC.BAT 的 `set ieppp`/`set pctcp` 注释并删除 `SYSTEM.INI` 的 `iedial.386`/`vxdpctcp.386`/`iewcomm.386`，要手工恢复。
 
-输出应类似于以下内容，显示服务处于活动状态并正在运行：
-
-```
-docker.service - Docker Application Container Engine
-Loaded: loaded (/lib/systemd/system/docker.service; enabled; vendor preset: enabled)
-Active: active (running) since Sun 2016-05-01 06:53:52 CDT; 1 weeks 3 days ago
-Docs: https://docs.docker.com
-Main PID: 749 (docker)
-```
-
-最后，确保它在每次服务器重新启动时启动：
-
-```bash
-sudo systemctl enable docker
-```
-
-来源：[How to Install and Use Docker on Rocky Linux 9](https://www.digitalocean.com/community/tutorials/how-to-install-and-use-docker-on-rocky-linux-9)
-
-<a id="enable-hyperv-in-vmware-desktop"></a>
-
-## Enable Hyper-V in VMWare Desktop
-
-1. Open VMware Workstation and create a new VM by using the Windows Server 2012 template. We will need to make two tweaks to the VM configuration in order to (fully) support Hyper-V Server:
-
-2. In the **Virtual Machine Settings** dialog box, enable the **Virtualization engine** options as shown in the following figure.
-
-3. Add the following three new entries to the **.VMX** configuration file to match the following screenshot. VMware configuration files can be opened with any text editor:
-
-```ini
-hypervisor.cpuid.v0 = "FALSE"
-mce.enable = "TRUE"
-vhv.enable = "TRUE"
-```
-
-<a id="win8-81-virtual-pc-2007-install"></a>
-
-## Win8/8.1安装和使用Virtual PC 2007虚拟机的方法以及注意事项（32位和64位）
-
-> 众所周知，在 Windows 8 及以上版本是无法直接安装 Virtual PC 2007 的。（包括 Win8/8.1/10）。如果你打开便会弹出兼容性的窗口，而且即使把它给装上了也会出现很多问题。
-
-那么我下面就教大家如何在 Windows 8/8.1 32 位和 64 位上安装 Virtual PC 2007 并解决某些问题，此方法也适用于 Windows 10 32 位，64 位没有测试过，感兴趣的可以去尝试一下。本文以 Win8.1 64 位系统为主。
-
-## 一、下载并安装主程序
-
-下载完成之后，解压，然后打开"Setup_你系统位数.exe"并安装，如果你没有什么特殊情况，一路"Next"即可，这也方便日后我们解决某些问题时需要。
-
-安装完成后先别着急打开，如果这个时候打开主程序时你便会发现它弹出了兼容性窗口。那么你只要把这个主程序改为另外的名称，例如"VirtualPC.exe"即可。
-
-## 二、汉化主程序
-
-接着打开解压目录下的"vpc2007通用汉化包.exe"进行汉化。
-
-## 三、分为两种情况
-
-如果你使用的是 **32 位的系统**：那么现在你已经可以正常使用，你可以关闭此页面，你也可以继续浏览**附加信息**以更新某些组件。
-
----
-
-如果你使用的是 **64 位的系统**：那么还没有结束，如果你现在停止浏览。那么当你启动任何一个虚拟机的时候，最终你会发现电脑会蓝屏。如果你仔细观察，就会发现里面提到了 VMM.sys 这个文件，因此我们只要替换这个文件为 2012 年发布的新版本即可。《Windows Phone SDK 7.1.1》附带了此文件。下载后先把 `C:\Windows\System32\Drivers` 文件夹里的 VMM.sys 备份，然后把下载到的 VMM.sys 放入该文件夹里，重启即可。
-
-## 附加信息
-
-以下教程用来解决某些特定问题，32 位和 64 位通用。
-
-### 一、对于 Windows 8 系统
-
-1. 不要安装适用于 Windows 8 64 位的 **KB969856** 补丁程序，因为它会把你当前的 vmm.sys 替换掉。
-
-2. 关于汇总更新。你可以下载汇总更新把 Virtual PC 2007 更新到最新版本(6.0.210) 包含 32 位和 64 位。下载链接在文末，仅用于 win8，如果你是 win8.1 的请继续浏览。
-
----
-
-### 二、对于 Windows 8.1 系统
-
-#### 1、鼠标指针滞后问题
-
-Windows 8.1 以新的方式使用鼠标指针。尽管大多数程序都可以像以前操作系统一样运行良好，但对于 Virtual PC 并非如此：鼠标在 VPC 中的行为异常。只有禁用指针集成时，才会发生此错误。但是，如果你是安装 Windows 95/98 之前的系统，你将无法启用指针集成（例如 Windows 3.0/3.1/3.2），因此如果你在 VPC 里安装这些系统将会特别难受。不过不要紧，解决方式还是有的，由于此问题还出现在其他游戏中，因此微软发布了一个补丁程序：**KB2908279**，下载后是无法直接安装的，如果你直接打开，将会告诉你以下信息。
-
-因此我们需要使用 Dism++ 进行离线安装，不出意外的话是可以安装的。
-
-安装后重启你的电脑。由于此补丁默认仅适用于某些游戏中，但是微软解释了如何添加指定程序：
-
-1. 打开注册表编辑器：运行中输入 "regedit.exe"
-
-2. 转到以下的项：
-
-   ```
-   HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags
-   ```
-
-   再展开"Layers"。（如果不存在则新建一个项，命名为"Layers"）
-
-3. 在该项中，建立一个"字符串值"，并将其命名为你 VPC 程序的具体位置，如果你在安装时没有变动，则默认是 `C:\Program Files (x86)\Microsoft Virtual PC\VirtualPC.exe`
-
-   > 注：一定要写清楚路径，指向的是文件而不是目录！
-
-4. 除了名称，你还需要修改值为 "NoDTToDITMouseBatch"（不带引号），然后关闭界面
-
-5. 按下"Win+X"点击"命令提示符(管理员)"，然后输入命令：
-
-   ```bash
-   Rundll32 apphelp.dll,ShimFlushCache
-   ```
-
-6. 重启电脑，问题解决！
-
-#### 2、应用汇总
-
-尽管你可以在 Windows XP 到 Windows 8 的许多操作系统上毫无问题地安装最新版本的 VPC2007(6.0.210)，但在 Windows 8.1 上却是另一回事！
-
-在安装过程中，应用汇总更新虚拟网卡驱动程序的配置，这是正常现象，因为此更新可以提高 NAT 共享网络的性能。但奇怪的是，这会在 Windows 8.1 上卸载虚拟网卡驱动（这在以前的操作系统不会出现）。结果是：应用汇总后，虚拟机无法连接到网络。更糟糕的是，在 Windows 8.1 64 位系统中，安装更新后，你将无法从"控制面板"中卸载 VPC2007。Windows 8.1 32 位不受此影响。
-
-所以我的建议是 **不要安装汇总更新**，虽然添加了许多有用的功能，但这不是必须的。如果这些功能的改进对你很重要，请手动将下面的更新文件覆盖掉之前的文件。这样，无需安装汇总更新即可享受最新功能！
-
-## KVM 主机与 Windows 11 客户机之间的 virtiofs 共享
-
-libvirt 的 virtiofs 共享有两个硬性前提，缺一个就直接报错或服务起不来。
-
-**第一条：必须开共享内存。** 直接给 `<filesystem type='mount'>` 会被 libvirt 拒绝，报「virtiofs 需要共享内存」。要在 `<domain>` 里加：
-
-```xml
-<memoryBacking>
-  <source type='memfd'/>
-  <access mode='shared'/>
-</memoryBacking>
-```
-
-**第二条：设备只在虚拟机启动时创建。** 改完 XML 必须重启 VM（不是 reboot guest），设备才会出现。主机侧可以用 `virsh domfsinfo <domain>` 确认挂载点已经注册。
-
-guest 侧如果是 Linux，挂载 `mount -t virtiofs <tag> /mnt/share` 即可。Windows 侧要装 WinFsp + virtiofs 驱动，然后在「服务」里看 `VirtioFsSvc`：如果它启动 30 秒后报 **1053（服务未及时响应）**，多半是缺 WinFsp 或驱动没绑上。排查顺序：
-
-```cmd
-sc qc VirtioFsSvc
-where /r C:\ winfsp-x64.dll
-```
-
-再以前台方式带日志启动，看它卡在哪一步。主机侧的 QEMU 参数里有 `vhost-user-fs-pci tag=...` 只能证明共享设备已经建好，不能证明 guest 里的服务正常。
-
-## VMware Workstation 17.5 在新内核上借用 26.0 模块
-
-VMware 17.5.0 的 `vmmon`/`vmnet` 源码在新内核编译不过：vmnet 引用了 6.5 已移除的 `dev_base_lock`，vmmon 缺 `driver-config.h`。26.0.0 的源码原生兼容新内核，所以做法是**借新版源码 + 伪装接口版本号**：
-
-- 仓库放 26.0.0 的 `vmmon-only/`（`/dev/vmmon`，CPU/内存虚拟化后端）与 `vmnet-only/`（虚拟网络：bridge/hub/NAT/hostonly）；
-- 唯一改动：`vmmon-only/include/iocontrols.h:149`，`VMMON_VERSION` 从 **418 改回 416**——17.5.0 的 `vmware-vmx` 会 ioctl 校验这个接口版本，不匹配就报 `Version mismatch with vmmon module`；
-- 用 `install-dkms.sh` 注册 DKMS（模块版本 26.0.0），内核升级自动重建；脚本内置 416 校验，防止误用未伪装的源码。
-
-实测（Fedora 45 / 7.3.8）：DKMS 对 7.3.7/7.3.8/7.3.9 三内核全部 installed，`modprobe vmmon/vmnet` 成功、`/dev/vmmon` 创建，ioctl 2001 返回 `27262976 = 416<<16`，`vmware-networks --start` 建出 `/dev/vmnet0/1/8`（Bridge/DHCP/NAT/Hostonly 全 running），最小配置启动 `vmware-vmx` 完成 PTSC/SVGA/BIOS 引导、无 Version mismatch。
-
-两个容易踩的细节：
-
-- **`VMMON_VERSION` 是硬校验点**，不是装饰性常量——改源码前先确认目标 vmx 期望的接口版本，改完要重跑安装脚本同步 DKMS 副本；
-- **用 Python 读 ioctl 别传 `bytearray`**：`fcntl.ioctl(fd, 2001, bytearray(4))` 返回的是缓冲区本身（内容是 0），会误判版本为 0；应传 `0` 读返回值。
+**Netscape 4.08 在 `WIN87EM.DLL` GPF：** 86Box 动态重编译器没精确保存 x87 FPU 段寄存器；386 增强模式下 `SET NO87=1` 无效、Pentium 又强制 dynarec——写 `HIDE87.COM` 清 BIOS 的 FPU 标志位并注释 `*vmcpd`。
 

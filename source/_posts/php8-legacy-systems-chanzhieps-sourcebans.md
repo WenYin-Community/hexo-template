@@ -100,6 +100,25 @@ ranzhi 是禅道同厂的 PHP OA，前端还停在 ZUI 1 + jQuery 1.9。这次�
 
 **重发同版本的正确姿势**：删旧 Release 与 tag，基于新提交（`01beb33`）重建同名 tag 并触发 Actions——tag 不能移动，但「失败且没出资产」的版本可以删了重建。
 
+## 附八：xiuno-bbs 4.1.1 全仓安全审查与多主题
+
+同一套 PHP 老论坛（Xiuno BBS 4.1.1，23 个启用插件）做了一轮 6 子代理并行审查（68 条，Critical 4）+ 7 阶段 Fixer，修完发 4.1.1 并加了多主题插件。
+
+**能直接 Web 访问的运维脚本是最快的一条路。** `tool/resetpw.php` 没有鉴权，硬编码 salt 就把 uid=1 密码重置为 `1`；`tool/save_remote_image.php` 可公网直访，`file_get_contents` 任意外链 + `while(1)`。两者都删/改 CLI 门禁，Nginx 直接封 `/tool/`、`/conf/`、`/tmp/`、`/log/`、`/xiunophp/` 和 `/upload/*.php`。
+
+**`db.func.php` 先 `addslashes` 再 `is_int` 恒假。** 于是数值列被加引号，`views=views+1` 的写法也乱。修法是先判数值类型再转义，列名和子操作符都白名单。
+
+**富文本净化不要用正则黑名单。** `sitebrief` 原来用 `preg_replace` 黑名单，实体编码（`&#106;avascript:`）和控制字符就能绕过；换成 `DOMDocument` 白名单（只允许 `br/b/strong/i/em/u/p/a/span`，剥离全部属性、`<a>` 只留校验过的 href），没有 DOMDocument 时用正则白名单降级。
+
+**CSRF 同源校验要对齐端口。** `parse_url(..., PHP_URL_HOST)` 不带端口，而 `HTTP_HOST` 含非默认端口，导致合法 POST 被误拒；再加 `$csrf_ok = TRUE` 让 Origin/Referer 全缺失时放行。统一成一个 `admin_check_same_origin()`：规范化 host、忽略默认端口 80/443、都缺就拒绝。
+
+**覆盖升级后 `tmp/model.min.php` 是旧编译产物。** `DEBUG=0` 加载 `.min.php`，只改源码不重新 merge 不生效，首页会在新调用处直接 fatal 截断。加 `XIUNO_CODE_VER` + `build_<ver>.flag`，首次访问自动清 `tmp/*.php`、`tmp/*.htm` 并重建。
+
+**`information_schema.table_rows` 对 InnoDB 是估算值。** 核对 `eps_statregion` 显示 0 行，实际 4209 行——要解析 SQL 的 `COUNT` 才能确认没丢数据。另外插件 hook 文件名拼错（`user_creaet_get_post.php`）不会报错、只是永远不生效，改名后必须清 `tmp/` 并检查编译产物。
+
+主题侧：`theme` cookie 过滤规则只允许 `\w+`，含 `-` 的主题 key 会被过滤删掉——主题 key 用无连字符单词，明暗维度放 `data-theme`；桌面布局规则忘记包 `@media` 会覆盖移动端；Bootstrap 的 clearfix 伪元素切到 Grid/Flex 会占走一个格子。
+
+
 ## 总结
 
 这两个案例和 Discuz、Delphi 的坑高度重合，但有两件事更突出：

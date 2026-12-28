@@ -78,3 +78,16 @@ GNOME Shell 52（开发中）相对 51 只删了一个样式类的使用：`auth
 - `_entries.scss` 加 `caret-size: 1px`，hint 文本 `margin-left` 从 1px 改 2px——1px 光标加 1px 间距，避免光标和提示文字重叠。
 
 另外补了两处覆盖缺口：`.apps-scroll-view` 缺 `padding: 0`（46+），`.clock-display-box` 的时钟间距规则原本躺在遗留的 `common/_calendar.scss` 里，要迁进活动面板 partial 才能被 40+ 共用。**主题的「看起来没变」不代表样式表没漂移**，逐版本对比上游 JS 的类名用法比看截图可靠。
+
+## 禅道 9.12.0：4 风格 × 2 明暗的主题系统
+
+**主题 key 不能含连字符。** `config/filter.php` 对 `theme` cookie 的限制是 `\w+`（`/^\w+$/`），`wenyin-dark` 这样的 key 在 `filterParam=2` 下会被直接过滤删掉，表现为「生产模式切不了主题、和 debug 行为分裂」。做法：主题 key 用无连字符单词（`purple/ocean/forest/amber`），明暗维度走 `data-theme`，与 `data-style` 正交。
+
+**`config->themes` 是死配置。** `$config->themes['default']` 在全库零引用，真正生效的是语言包 `$lang->themes`；主题切换原来靠 `window.selectTheme()` 写 cookie 再刷新，没有后端控制器。
+
+**全站零 CSS 变量 + 主题包加载在最底层。** 原 3 套主题都是「浅色基座 + 顶层覆盖」，加载顺序是主题包 → `compat.css` → 82 个模块 CSS（427 处硬编码色）→ `mobile.css`，主题根本压不住。做法：`:root` CSS 变量 + 后置主题层放在 `$pageCSS` 之后、`mobile.css` 之前。
+
+**Bootstrap/ZUI 的 clearfix 伪元素会占走 Grid/Flex 的第一个格子**（`.row:before/:after { display:table }`）；桌面规则不包 `@media (min-width:1280px)` 就会泄漏到移动端，把移动顶栏搞乱。移动端宽表用 `initMobileCardTables` 自动生成卡片视图（按表头 `data-label`、空单元格 `wy-cell-empty`），只改 CSS/JS 不动 PHP 业务模板。
+
+**`aria-hidden` 焦点警告：** ZUI 1.8.1 关闭 modal 时给 `.modal` 写 `aria-hidden="true"`，此时 `button.close` 还拿着焦点，Chrome 130+ 报 WAI-ARIA 焦点拦截警告——监听 `hide.zui.modal` 先把 `document.activeElement` blur 掉。
+

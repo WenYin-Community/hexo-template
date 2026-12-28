@@ -316,6 +316,19 @@ CLI 提供 `backup` / `list-backups` / `restore` / `cancel-restore`，工具侧�
 
 复核的结论要按「已关闭 / 部分修复 / 新回归 / 文档不符」分类，别用「大部分通过」糊过去。部分修复的项，下一轮还要再查一次。
 
+## 十九、多域、密钥轮换与「用过的记忆」
+
+记忆系统从「单库单域」走到多域、可审计、可轮换，坑集中在状态一致性和「引用关系要建在真地方」。
+
+**WAL 被外部删掉但进程还握着旧 inode。** 一个线上实例后台报 `verify applied obligations: database disk image is malformed (11)`：`memory.db-wal`/`-shm` 被删后 gateway 仍持有已被 unlink 的旧文件（4MB、236 页），launcher 又建了一套空 WAL，两个进程看到 61 条 vs 60 条两个视图。先停服务、从 `/proc/<pid>/fd` 备份句柄再 checkpoint 替换；根因之一是自动记忆备份用 `OpenForWorkspace` 拿到共享 Store 后 `Close()` 把 gateway 正在用的连接关了——备份要用独立的 `memstore.Open`。
+
+**零迁移也能做多域。** 不改 Schema 的前提下，把 `relationship_state` 的 key 编码成 `d:<domain>:<raw>`（legacy 保持原 key），读时严格按 `domain_id` 过滤解码；`capsule` 同理加域匹配。错误文案不能区分「跨域存在」与否，否则成了存在性预言机。
+
+**HMAC 账本要能轮换。** 单密钥无法安全轮换：建 `ledger_keys` 密钥环，`HasDigestAcrossKeys` 校验，cleaner 按 `KeyID` 严格匹配、未知 key 拒绝（不能回退 active key）；快照证明同时校验 UUID 与密钥环连续性。来源撤回时记得事务前写 `origin_retractions`、事务内把 `memory_commitments` 降级、`relationship_state.valid_to` 置空；`memory_recalls` 没有 `source_event_id` 列，只能按 `target_ref`/`entry_ids` 关联。
+
+**「用过哪些记忆」必须落库。** 只在内存里记 `MemoryUseManifest`，遗忘时就没法反查受影响的 turn 与摘要：写入 `memory_dependencies`（`dependency_type='used_in'`，不存正文），Forget 时统计 `AffectedCount`；同时在工具执行前做转发守卫——用 manifest 里私密条目的 6-rune 片段检测 `web_search`/`web_fetch`/跨会话 `message` 的参数，命中就拒绝，日志绝不输出记忆正文。
+
+
 ## 总结
 
 做 agent 的长期记忆，容易把注意力放在"怎么存"，但真正决定成败的是三件事：

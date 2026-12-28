@@ -113,6 +113,21 @@ grep "limiting requests" /var/log/nginx/error.log
 
 复现手法：本地 nginx 沙箱 + 环回源 IP（127.0.0.2~127.0.0.4），旧配置第 7 次请求起稳定复现 503。
 
+## 七、四个仓库的审计复核与主题适配
+
+四个同源的 NestJS + Vue 3 后台（engi-partner / campus-platform / e-vehicle-mag / team-erp）做了一轮「并行审计 → 逐条源码复核 → Wave 0–3 整改 → 补漏」。
+
+**多数审计结论能立住，但一定要逐条回源码。** 复核撤回了 5 项误报：`per-info` 骨架页实际有 `/personal/info` 真实路由（95 个页面全带 route）、ECharts 的 `onUnmounted` 已经 dispose、ExcelJS 写字符串不会执行公式、team-erp 的登录验证码其实是强制校验。最终 104 项有效（高 12 / 中 35 / 低 57）+ 18 项缺失功能。
+
+**越权主体要写准到角色。** 报告原以为 `pm/crew` 都能越权，实际上 `crew` 被角色守卫挡在门外，只有 `pm` 系能走到。
+
+**CSP 与移动扫码会打架。** 防闪烁内联脚本被 `script-src 'self'` 挡掉，要外置成 `theme-init.js`；`Permissions-Policy: camera=()` 会把移动端扫码拦死，改成 `camera=(self)`。
+
+**RFC 7396 merge patch 清空字段要显式发 `null`。** 前端清空可选字段后发送 `undefined`/省略该键，后端 `mergeMap` 只在 `srcVal == nil` 时删键，旧值就一直留在 `config.json` 里。
+
+**prod compose 与新加变量：** `api.environment` 要显式透传 6 个新变量（`GATE_DEVICE_KEY` 等）；nginx 模板要给 `/api/metrics` 加内网白名单；`seed.ts` 的弱口令拦截要带 `NODE_ENV !== "production"` 门槛，否则开发/测试阶段演示口令会直接被拦。
+
+
 ## 总结
 
 企业后台的坑集中在两个词：**静默**与**并发**。参数静默丢失、序列化静默变形、状态静默漂移都是"不报错的错误"；而并发问题（双跑、TOCTOU、丢失更新）则必须靠条件更新、原子操作与事务边界来根治，靠"小心操作"是防不住的。

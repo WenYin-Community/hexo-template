@@ -242,6 +242,19 @@ CodeArts 的额度同理：本机 `SDK-HMAC-SHA256` 签名直连 `/snap-manager/
 
 **云服务器「未登录也开机自启」要 `loginctl enable-linger`。** `systemd --user` 服务默认只在用户登录后启动；服务器场景要开 lingering，这属于环境变更，只在 README 说明、不由程序擅自执行。
 
+## 二十、TeleAI 图片与 ASR：文档写的和实际返回的不一样
+
+接 TeleAI 的 Xing-Image2.0 与 Xing-Audio4.0，最大的坑是「文档契约不等于真实响应」。
+
+**图片生成最慢要 89 秒，查询超时从提交起算。** 实测 1 张 1:1 normal 25 秒、4 张 16:9 highres 88.66 秒、1 张 1:1 lowres 42 秒；轮询超时不能用单次请求限时，要按「从提交开始的总耗时」算，默认给 600 秒（可配 60–1800）。返回 `requestId` + `resultUrl`，下载 4 张并发即可。
+
+**ASR 的真实响应没有顶层 `code`。** 提交返回 `output.task_id` + `output.task_status`，查询必须用 `output.task_id` 当 `requestId`，传 `request_id` 会报 `10903 非法数据查询请求`；所以解析要兼容「文档版 `data.status`」与「实际版 `output.task_status`」两套结构。
+
+**只有公网 `file_link` 不够用时就换接口。** 非流式 ASR 要求服务端能访问的 HTTP(S) 地址，本地收到的语音得靠临时签名 URL 暴露；干脆改用「短语音识别」：本地 `ffmpeg` 转 16k/16bit/单声道 PCM，按 60 秒切片 Base64 提交（单次 ≤1 分钟、Base64 ≤4MB），同步返回结果，不再需要公网桥。另一个渠道 MiMo 走 OpenAI 兼容 `/chat/completions`，`input_audio` 用 data URL 传 wav/mp3。
+
+**同一个 Key 在一个站 401 不代表失效。** Agnes 的 `api.agnes-ai.cn` 一直返回 401，换 `apihub.agnes-ai.cn` 同 Key 立刻可用（`size` 支持 1K–4K，`extra_body.response_format` 可切 url/b64_json）。测试 Key 用完别写进配置或日志。
+
+
 ## 总结
 
 对接第三方 AI 服务的核心经验：**把"文档契约"当作假设而非事实**，多路径兜底、打印原始响应片段、把模型能力探测做成独立层。同时应用侧自身的并发语义（session、槽位、重试去重）需要显式设计与实测，因为"连通"和"正确"完全是两回事。
