@@ -1,24 +1,24 @@
 ---
-title: $10 / $20 档订阅横向对比（2026-12-23 实测）
-date: 2026-12-23
+title: AI 订阅档位横向对比：$10 档三家 · $20 档四家
+date: 2026-12-29
 ---
 
-同价位订阅横向对比：$10 档三家与 $20 档四家，含倍率口径对照。数据抓取日 **2026-12-23**。
+同价位订阅横向对比：$10 档三家与 $20 档四家，含倍率口径对照。
 
 [← 返回「模型情报」合集](/model-intel/)
 
 ---
 
-> 数据来源（**抓取日期 2026-12-23**）：
+> 数据来源（**抓取日期 2026-12-29**）：
 > - **覆盖范围**：**$10 档**（OpenCode Go / CommandCode GOAT / **OpenDesign Go**）+ **$20 档**（**Ollama Pro** / CommandCode Pro / OpenCode Go Teams / **OpenDesign Go Plus**）。$10 档主对比见第一至三节，$20 档见第五节。
 > - **OpenCode Go**：官方文档 opencode.ai/docs/go、**Console Go 页 `opencode.ai/console/go`（公开页）**、清单 API `/inference/go/v1/models`（**41 个 ID = 33 文本 + 5 decision + 3 embedding**）。
 > - **CommandCode**：`commandcode.ai/docs/plans/goat`（SSR 可 curl）、`/docs/resources/pricing-limits`（Deals 明细 + 套餐矩阵）。**页头计数：GOAT plan 88 / All plans 121 / Deals 5 / Free 4**；**Pricing & Limits 页 Deals 小节实列 11 条（5 条折扣/免费 + 6 条提额）**。
-> - **档位权威源**：CLI 包内官方目录 `command-code@1.100.1` → `reference/models.md`（**163 行 / 21,174 字节 / 115 款，其中 24 款无推理档**）；**Provider API 在线 118 端点——与 CLI 分叉（118 = 115 款共有 + 3 款网关独有）**。
+> - **档位权威源**：CLI 包内官方目录 `command-code@1.100.3` → `reference/models.md`（**163 行 / 21,174 字节 / 115 款，其中 24 款无推理档**）；**Provider API 在线 118 端点——与 CLI 分叉（118 = 115 款共有 + 3 款网关独有）**。
 > - **OpenDesign**（open-design.ai/pricing，**Motion Week 促销中**）：**Go $10（首月 20% off = $8；年付首年 $84，续费 $120/年）/ Go Plus $20（首月 $16；首年 $168，续费 $240/年）/ Go Pro $100（首月 $80；年付首年 $840，续费 $1,200/年）/ Go Max $200（首月 $160；年付首年 $1,680，续费 $2,400/年）**；**月额度上限 Go $220 / Plus $310 / Pro $780 / Max $1,410**；官方页公布 **16 款 Coding Plan 模型的「Est. requests / 7 天」与「Monthly usage」双列**。
 > - **Ollama**（ollama.com/pricing）：Pro **$20/月含 $60/月用量**（年付 $200/年 = $16.67/月），Max $100 含 $300，Team $500 含 $1,000 共享；**按 token 计费、无 5 小时 / 每周窗口**，超出按同价 PAYG 继续；**峰谷定义 = 工作日 12:00–18:00 UTC 为 peak，其余与周末全天为 off-peak**。
 > - 🎯 **本文定位**：**同价位横向对比**。**$10 档**：OpenCode Go / CommandCode GOAT / OpenDesign Go；**$20 档**：Ollama Pro / CommandCode Pro / OpenDesign Go Plus / OpenCode Go Teams。Go 内部 Teams / Plus 档位单列于**第四节**。
 > - 🎯 **额度口径**：**三平台同价 $10，但额度语义完全不同**——**Go 是"共享百分比池 + 逐模型 $ 分母"**；**GOAT 是"逐模型 credits 累加成套餐级 Up to $100"**；**OpenDesign 是"Coding Plan 池 + Top Models 池"双池、且 Go 档 Top Models 为 $0**。
-> - 折算汇率：1 美元 ≈ 6.7081 元人民币（中国外汇交易中心 2026-12-22 中间价；12-23 非交易日）。
+> - 折算汇率：1 美元 ≈ 6.7002 元人民币（中国外汇交易中心 2026-12-29 中间价；12-23 非交易日）。
 > - ⚠️ **退役现状**：`stealth/pixel-canary`、`stealth/space-bunny-alpha`、`stealth/cat-jam:free`、`space-bunny` / `space-bunny-free`、`xiaomi/mimo-v2.5` 系——均已从网关 API 与 CLI 目录同步移除。
 
 ---
@@ -123,7 +123,7 @@ date: 2026-12-23
 - **⚠️ 额度是"共享单池"**：低额度模型按比例消耗更多 credits，**不可把各模型额度简单相加**。
 - **网关独有 5 款未入 CLI**：`gpt-6.3-astra`、`meta/muse-ember-1.1`、`meta/muse-ember-1.1:free`、`stealth/crux-alpha:free`、`subquadratic/subq-savant-1.4:free`；**CLI 独有 1 款**：`stealth/tinsel-alpha:free`。
 
-> **🔄 新模型查询要求**：四源交叉 diff —— ① `curl -s https://api.commandcode.ai/provider/v1/models`（**118**）；② CLI 包内目录（`command-code@1.100.1`，**115 款 / 163 行 / 21,174 字节**）；③ GOAT 档位文档页头（**88 / 121 / 5 / 4**）；④ Pricing & Limits 页（Deals 小节 **11 条**）。
+> **🔄 新模型查询要求**：四源交叉 diff —— ① `curl -s https://api.commandcode.ai/provider/v1/models`（**118**）；② CLI 包内目录（`command-code@1.100.3`，**115 款 / 163 行 / 21,174 字节**）；③ GOAT 档位文档页头（**88 / 121 / 5 / 4**）；④ Pricing & Limits 页（Deals 小节 **11 条**）。
 > Go 侧：`curl -sL https://opencode.ai/inference/go/v1/models`（**41 个 ID**）对 Console Go 页（**33 行文本**）——**两源一致**。
 
 **关键差异**：GOAT 有**套餐级限额 Up to $100 / 5h $20 / 周 $50**；**Go 没有套餐级总额**，只有**逐模型 $ 分母 + 共享百分比池**。**Go 文本分 6 档（$15 / $20 / $30 / $60 / $100 / $200），GOAT 分 10 档（$10 ~ $100）**——**套餐级数字只是默认参考值，比较必须落到逐模型，见第二节。**
@@ -393,7 +393,7 @@ date: 2026-12-23
 
 > ⚠️ **跨平台不可简单比 $310 / $110 这类宣传值**：OpenDesign 的宣传额度是 **credits 面值**（第三方旧实测约 66.5%）；Ollama 的 $60 是**按 token 实付**、无窗口损耗；CommandCode 的 $100/$110 是**官方 API 等值的 credit**。三者的"1 美元额度"含金量不同。
 
-### 5.3 Ollama 逐模型价格表（每百万 token，官网 2026-12-23 抓取）
+### 5.3 Ollama 逐模型价格表（每百万 token，官网 2026-12-29 抓取）
 
 > Ollama **按 token 计费，不按请求计费**——**没有「每月多少次请求」的换算表**，本工作区不对其请求数做估算。Pro 的 $60 / Max 的 $300 / Team 的 $1,000 是**美元用量池**，按下表费率逐 token 扣减，用尽后按同价 PAYG 继续。**官网完整价格行 29 条（27 款模型 + 2 条 Off-Peak 行；新增 `clef-2`）**。
 

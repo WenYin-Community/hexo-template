@@ -1,22 +1,22 @@
 ---
-title: OpenCode Go 模型配置指南（2026-12-23 实测）
-date: 2026-12-23
+title: OpenCode Go 模型配置指南（2026-12-29 实测）
+date: 2026-12-29
 ---
 
-Go 套餐 41 个模型 ID（33 文本 + 5 decision + 3 embedding）的清单口径、端点归属、倍率与配置推荐。数据抓取日 **2026-12-23**。
+Go 套餐 42 个模型 ID 的清单口径、端点归属、倍率与配置推荐。
 
 [← 返回「模型情报」合集](/model-intel/)
 
 ---
 
-> 版本：**2026-12-23**（数据抓取日 2026-12-23）
+> 版本：**2026-12-29**（数据抓取日 2026-12-29）
 > 适用：Claude Code · OpenCode Go · oh-my-opencode-slim · Linux · FreeBSD · Docker · Kubernetes · Rust · Go · Python · 网络设备运维
 > ⚠️ 本版**只保留现行有效口径**。模型清单、额度与价格每次以官方清单 API diff 复核。
 
 ## OpenCode Go 模型列表
 
-**数据来源**：OpenCode Go 官方文档（[opencode.ai/docs/go](https://opencode.ai/docs/go/)，**2026-12-23 抓取**）与 **Console Go 页 opencode.ai/console/go（公开页）**、清单 API `GET https://opencode.ai/inference/go/v1/models`、各厂商官方 API 定价。智能/Agentic = Artificial Analysis 智能指数 / Agentic 指数（AA 已移除编码指数，沿用 08-18 快照；另有 Command Code GOAT 页 "Intelligence" 单列，**与 AA 快照不同标度、不可混用**）。
-**清单口径**：清单 API **41 个 ID** = **33 款文本模型（30 付费 + 3 免费）+ 5 款 decision 模型 + 3 款 embedding 模型**；Console Go 页 Limits Tab 显示 **33 行**，**与 API 的 33 款文本逐款一致**。
+**数据来源**：OpenCode Go 官方文档（[opencode.ai/docs/go](https://opencode.ai/docs/go/)，**2026-12-29 抓取**）与 **Console Go 页 opencode.ai/console/go（公开页）**、清单 API `GET https://opencode.ai/inference/go/v1/models`、各厂商官方 API 定价。智能/Agentic = Artificial Analysis 智能指数 / Agentic 指数（AA 已移除编码指数，沿用 08-18 快照；另有 Command Code GOAT 页 "Intelligence" 单列，**与 AA 快照不同标度、不可混用**）。
+**清单口径**：清单 API **42 个 ID** = **33 款文本模型（30 付费 + 3 免费）+ 5 款 decision 模型 + 3 款 embedding 模型**；Console Go 页 Limits Tab 显示 **33 行**，**与 API 的 33 款文本逐款一致**。
 **额度口径**：**付费模型共用一个额度池**，官方原话「The paid models you use on Go **share one allowance**」「**Switching models draws from the same allowance**」，Console 现表述为「**All Go models draw on the same limits**」；**每个模型公布的额度是"只使用该模型"时的分母**。窗口为 **5 小时 = 月度额度 20%**（**自首次使用起算 5 小时**）、**每周 = 50%**（每周一 00:00 UTC 重置）、**每月 = 100%**（随付费周期重置）。
 > ⚠️ **逐模型「Monthly limit」不可相加**。官方举例：**在 $15 档模型上花掉 $1.50 = 用了 10% 月额度；在 $60 档模型上花掉 $6 同样 = 10%**。
 > **Go 侧现行档位共 7 档（按模型分配，12-23 API 实测）**：**$10 / $15 / $20 / $30 / $60 / $100 / $200**。其中 **$10 仅用于 3 款 decision + 3 款 embedding**（官方原文：这些模型「come at list price, with no Go discount」，月额度等于月费：**Go $10 / Plus $40 / Teams $15**）；文本模型分 **$15 / $20 / $30 / $60 / $100 / $200** 六档。
@@ -229,37 +229,35 @@ Go 套餐 41 个模型 ID（33 文本 + 5 decision + 3 embedding）的清单口�
 > **`not yet scored`**：Beam 1.0 / Beam Contributor、MiniMax M4、GLM-5.4、Inkling 2 Small、SubQ Savant 1.4、Ergo 1.0、Qwen 4 35B A3B、Tinsel、Qwen 3.8 Max Prime、GLM-5.3 FlashX、Qwen 3.8 Omni Flash、Qwen 3.8 Flash、MiMo V2.6 Pro UltraSpeed、Tencent Hy4 Preview、GLM-5.2 Fast、Kimi K2.7 Code HighSpeed、Qwen 3.7 Flash、DeepSeek V4 Flash Fast、DeepSeek V4.1 Flash Fast、Muse Spark 1.3/1.2 Contributor、Laguna S 2.1、Inkling 2 Mini、Muse Ember。
 > 🔑 本列仅用于**横向排序参考**与"AA 未收录模型的唯一可得评分"，**不得写入性价比结论作为定量依据**。
 
-## 模型调用量排名（2026-12-23 快照）
+## 模型调用量排名（2026-12-29 快照）
 
-> 数据来源：**OpenCode Data（[opencode.ai/data](https://opencode.ai/data)）**，页面顶部更新 **12月23日, UTC 04:15（GMT+8 12:15）**。完整榜见 [OpenCode 模型调用量排名](/model-intel/opencode-model-usage-ranking/)。
+> 数据来源：**OpenCode Data（[opencode.ai/data](https://opencode.ai/data)）**，页面顶部更新 **12月29日, UTC 10:10（GMT+8 18:10）**。完整榜见 [OpenCode 模型调用量排名（2026-12-29 快照）](/model-intel/opencode-model-usage-ranking/)。
 
-**周榜 Top 5（滚动 7 日，截至 2026-12-23）**
+**周榜 Top 5（滚动 7 日，截至 2026-12-29）**
 
 | 排名 | 模型 | 厂商 | Token 调用量 | 周环比 |
 | :--: | :--- | :--- | :----------: | :----: |
-| 1 | **deepseek-v4.1-flash** | DeepSeek | **249.1T** | **+12%** |
-| 2 | **subq-savant-1.4** | Subquadratic | **47.6T** | **+33%** |
-| 3 | **muse-ember-1.1** | Meta | **14.7T** | **-67%** |
-| 4 | hy4-flash | Tencent | 9.2T | +2% |
-| 5 | **deepseek-v4.1-flash-fast** | DeepSeek | 3.9T | **+609%** |
+| 1 | **deepseek-v4.1-flash** | DeepSeek | **269.6T** | **-4%** |
+| 2 | **muse-ember-1.1** | Meta | **15.9T** | **-13%** |
+| 3 | **hy4.1-flash** | Tencent | **13.1T** | — |
+| 4 | subq-savant-1.4 | Subquadratic | 9.3T | -82% |
+| 5 | **deepseek-v4.1-flash-fast** | DeepSeek | 3.8T | -11% |
 
 **要点**：
-- **`deepseek-v4.1-flash` 249.1T（+12%）**，作者周份额 **74.9%**。
-- **`subq-savant-1.4` 47.6T（+33%）稳居第 2**；`muse-ember-1.1` 14.7T（-67%）第 3。
-- **`deepseek-v4.1-flash-fast` 3.9T（+609%）升至第 5**，新快照放量。
-- **日榜（DEC 23）**：`deepseek-v4.1-flash` **46.7T（+1%）**、`subq-savant-1.4` 9.4T、`muse-ember-1.1` 2.5T。
-- **国家份额（前 5）**：中国 **21.0%（465.7T）**、美国 11.6%（257.0T）、印度 4.3%（94.9T）、德国 4.2%（92.5T）、巴西 4.0%（89.0T）。
-- **缓存比例**：`deepseek-v4.1-flash` 行 **96.5%**（已缓存 241.3T / 未缓存 8.7T）；最高 `muse-ember-1.1` 97.8%。
+- **`deepseek-v4.1-flash` 269.6T（-4%）**，DeepSeek 作者完整周份额（DEC 21–27）**79.1%**，本周进行中（DEC 28–29）**84.9%**。
+- **`hy4.1-flash` 跃居双榜第 3**（周榜 **13.1T** / 日榜 **2.7T, +19%**），成为本周最大增量。
+- **`kimi-k3.2-flash` 登榜放量**：日榜第 6（**0.5T, +181%**）、周榜第 10（**1.5T**）。
+- **日榜前 3**：`deepseek-v4.1-flash` **49.1T（+30%）**、`muse-ember-1.1` **2.7T（+16%）**、`hy4.1-flash` **2.7T（+19%）**。
+- **国家份额（前 5）**：中国 **21.2%（505.2T）**、美国 11.7%（279.5T）、印度 4.3%（101.7T）、德国 4.2%（99.7T）、巴西 4.0%（94.3T）。
 
 ### OpenCode Zen 网关与免费模型
 
 **Zen**（[opencode.ai/zen](https://opencode.ai/zen)）是 OpenCode 按量付费精选模型网关：$20 起充（余额低于 $5 自动充 $20）、按请求付费**零加价**、可设月度限额、美区托管；信用卡手续费按成本转嫁（**4.4% + $0.30/笔**）。**Go 订阅管理已并入 Zen 控制台**。**免费模型是 Zen 的独立 `-free` 端点，不会从 Go 自动回落**——Zen 下模型 ID 为 `opencode/<model-id>`，与 Go 的 `opencode-go/<model-id>` **名称不同**，达限额后需手动切换。
-**清单规模**：`/zen/v1/models` 于 **2026-12-23 实测 146 款 = 10 款 `-free` + Big Pickle + 135 付费**，**以 API 清单为准**：
+**清单规模**：`/zen/v1/models` 于 **2026-12-29 实测 145 款 = 9 款 `-free` + Big Pickle + 135 付费**，**以 API 清单为准**：
 
 | 免费模型（模型 ID） | 说明 |
 |---|---|
 | **`muse-ember-1.1-free`** | **Meta Muse Ember 1.1 限时免费（12-08 上架）**，1M 上下文 |
-| **`subq-savant-1.4-free`** | Subquadratic，4.2M 上下文 |
 | `deepseek-v4.1-flash-free` | V4.1 Flash 免费端点 |
 | `flint-v1.1-free` | 对应 OpenRouter `recursive/flint-v1.1:free`，262K（原 `flint-40b-free` 改名） |
 | `hy4-flash-free` | 腾讯 Hy4 轻量免费档，1.05M、ZDR ✅ |
@@ -270,15 +268,15 @@ Go 套餐 41 个模型 ID（33 文本 + 5 decision + 3 embedding）的清单口�
 | `nemotron-3.5-super-vl-free` | NVIDIA 多模态免费端点 |
 | Big Pickle（`big-pickle`） | **隐身模型**，限时免费 |
 
-> ⚠️ **Zen `-free` 独立端点现行共 10 款**（另有 Big Pickle）：`muse-ember-1.1-free`、`subq-savant-1.4-free`、`deepseek-v4.1-flash-free`、`flint-v1.1-free`、`hy4-flash-free`、`iceman-free`、`jev-1.13-free`、`mimo-v2.6-flash-free`、`nemotron-3.5-lightning-free`、`nemotron-3.5-super-vl-free`。**已退出**：`seaglass-alpha-free`、`tinsel-alpha-free`、`beam-free`、`longcat-2.5-free`、`tidepool-alpha-free`、`glm-5.3-flash-free`、`minimax-m3.1-flash-free`、`crouton-alpha-free`、`pulse-alpha-free`、`space-bunny-free`、`cat-jam-free`、`muse-spark-1.2/1.3-contributor-free`、`mimo-v2.5-free`、`ling-3.0-flash-fin-free`、`ling-3.1-flash-free`、`fledge-alpha-free`、`nemotron-3-ultra-free`、`deepseek-v4-flash-free`、`longcat-2.5-preview-free`。
+> ⚠️ **Zen `-free` 独立端点现行共 9 款**（另有 Big Pickle）：`muse-ember-1.1-free`、`deepseek-v4.1-flash-free`、`flint-v1.1-free`、`hy4-flash-free`、`iceman-free`、`jev-1.13-free`、`mimo-v2.6-flash-free`、`nemotron-3.5-lightning-free`、`nemotron-3.5-super-vl-free`。**已退出**：`subq-savant-1.4-free`、`seaglass-alpha-free`、`tinsel-alpha-free`、`beam-free`、`longcat-2.5-free`、`tidepool-alpha-free`、`glm-5.3-flash-free`、`minimax-m3.1-flash-free`、`crouton-alpha-free`、`pulse-alpha-free`、`space-bunny-free`、`cat-jam-free`、`muse-spark-1.2/1.3-contributor-free`、`mimo-v2.5-free`、`ling-3.0-flash-fin-free`、`ling-3.1-flash-free`、`fledge-alpha-free`、`nemotron-3-ultra-free`、`deepseek-v4-flash-free`、`longcat-2.5-preview-free`。
 
 > **付费区**含闭源旗舰：**GPT-6.3 Astra / GPT-6.2 Astra / Sol**、GPT 5.6 Sol/Terra、**Grok Build 0.1**、Claude Fable 5/**5.1/5.2**、Claude Opus **4.5–4.8/5/5.5**、Claude Sonnet **5 / 5.5**、Gemini **4 Carbon / Hydrogen / Neon / Argon**、Gemini 3.5–3.8 Flash、**GLM-5.4**、**MiniMax M4 / M2.7**、**Qwen3.8 Omni Flash**、**Ergo 1.0** 等。配置 ID 格式 `opencode/<model-id>`。
 
 **Go 套餐 API 端点**：全部为 **`https://opencode.ai/inference/go/{openai,anthropic,google,systemone}/v1*`**（旧 `https://opencode.ai/zen/go/v1/*` 仍返回 200，属兼容别名，**新配置一律写新路径**），以 Go 订阅的同一 API key 认证。
-> 🔑 **协议映射由清单 API 逐模型给出**：**33 款文本 + 8 款非文本**。实测 **Chat Completions 21 款（含 `minimax-m4` 双协议）、Responses 5 款、Messages 7 款（含 M4）、Google 1 款（双路径）、System One 5 款、Embeddings 3 款**；`minimax-m4` 同时支持 Chat 与 Messages。
+> 🔑 **协议映射由清单 API 逐模型给出**：**34 款文本 + 8 款非文本**。实测 **Chat Completions 21 款（含 `minimax-m4` 双协议）、Responses 6 款、Messages 7 款（含 M4）、Google 1 款（双路径）、System One 5 款、Embeddings 3 款**；`minimax-m4` 同时支持 Chat 与 Messages。
 
 - **Chat Completions** `…/go/openai/v1`（21 款）：`glm-5.3`、`glm-5.3-fast`、`glm-5.3-flash`、`glm-5.4`、`kimi-k3`、`kimi-k3.1-pro`、`kimi-k3.1-pro-fast`、`kimi-k3.2-flash`、`longcat-2.5`、`step-5`、`beam-contributor`、`iceman-contributor-free`、`hy4`、`hy4-flash`、`deepseek-v4.1-flash`、`deepseek-v4.1-flash-fast`、`deepseek-v4-pro`、`mimo-v2.6-flash`、`mimo-v2.6-pro`、`minimax-m3.1-flash`、`minimax-m4`（双协议）
-- **Responses** `…/go/openai/v1`（5 款）：`grok-4.7`、`gpt-6-luna`、`gpt-5.6-luna`、`subq-savant-1.4-free`、`muse-ember-1.1`
+- **Responses** `…/go/openai/v1`（6 款）：`grok-4.7`、`gpt-6-luna`、`gpt-5.6-luna`、`subq-savant-1.4`、`subq-savant-1.5`、`muse-ember-1.1`
 - **Messages** `…/go/anthropic/v1`（7 款）：`claude-haiku-5-5`、`minimax-m3`、`qwen3.8-max`、`qwen4-max`、`qwen3.8-flash`、`qwen3.7-plus`、`minimax-m4`（双协议）
 - **Google** `…/go/google/v1beta`（1 款、双路径）：`gemini-4-argon`
 - **System One（decision）** `…/go/systemone/v1`（5 款）：`jev-1.14`、`jev-1.16`、`gemini-decision-1`、`gemini-decision-2`、`gpt-6-luna-decision`
@@ -292,9 +290,9 @@ Go 套餐 41 个模型 ID（33 文本 + 5 decision + 3 embedding）的清单口�
 **隐私与留存**（`go.zdr` / `go.training` / `go.limited_regions`，41 款全覆盖）：
 - **ZDR ✅（27 款）**：`glm-5.3`、`glm-5.3-flash`、`glm-5.3-fast`、`glm-5.4`、`kimi-k3`、`kimi-k3.1-pro`、`kimi-k3.1-pro-fast`、`kimi-k3.2-flash`、`longcat-2.5`、`mimo-v2.6-flash`、`mimo-v2.6-pro`、`minimax-m3`、`minimax-m3.1-flash`、`minimax-m4`、`qwen3.8-max`、`qwen4-max`、`qwen3.8-flash`、`qwen3.7-plus`、`hy4`、`hy4-flash`、`step-5`、`deepseek-v4.1-flash`、`deepseek-v4.1-flash-fast`、`deepseek-v4-pro`、`jev-1.14`、`jev-1.16`、`qwen3-embedding-8b`。
 - **DeepSeek ZDR 为「0 days\*」**：协议按月续签；ZDR 会关闭 stateful Responses API、Files and Collections、Batch API。
-- **非 ZDR（14 款）**：`grok-4.7`、`gpt-6-luna`、`gpt-5.6-luna`、`claude-haiku-5-5`、`gemini-4-argon`（55 天）、`beam-contributor`（30 天）、`iceman-contributor-free`、`subq-savant-1.4-free`、`muse-ember-1.1`、3 款 decision、2 款 embedding（`text-embedding-3-small`、`gemini-embedding-2`）——其中 `grok-4.7` / `gpt-*` / `claude-haiku-5-5` 为 30 天留存。
+- **非 ZDR（14 款）**：`grok-4.7`、`gpt-6-luna`、`gpt-5.6-luna`、`claude-haiku-5-5`、`gemini-4-argon`（55 天）、`beam-contributor`（30 天）、`iceman-contributor-free`、`subq-savant-1.4`、`subq-savant-1.5`、`muse-ember-1.1`、3 款 decision、2 款 embedding（`text-embedding-3-small`、`gemini-embedding-2`）——其中 `grok-4.7` / `gpt-*` / `claude-haiku-5-5` 为 30 天留存。
 - **🔺 训练 Yes（2 款）**：`iceman-contributor-free`、`beam-contributor`——**提示与补全用于训练，敏感/商业代码项目禁用**。
-- **🌍 地区限制（8 款）**：`grok-4.7`、`jev-1.14`、`jev-1.16`、`gpt-6-luna-decision`、`text-embedding-3-small`、`beam-contributor`、`subq-savant-1.4-free`、`muse-ember-1.1`。`longcat-2.5` **Hosted in China**，需在 workspace privacy 选 **Global regions**。
+- **🌍 地区限制（8 款）**：`grok-4.7`、`jev-1.14`、`jev-1.16`、`gpt-6-luna-decision`、`text-embedding-3-small`、`beam-contributor`、`subq-savant-1.4`、`subq-savant-1.5`、`muse-ember-1.1`。`longcat-2.5` **Hosted in China**，需在 workspace privacy 选 **Global regions**。
 
 ### 新模型查询与核实要求（每次更新文档前必做）
 
@@ -303,9 +301,9 @@ Go 套餐 41 个模型 ID（33 文本 + 5 decision + 3 embedding）的清单口�
 
 ```bash
 curl -sL https://opencode.ai/inference/go/v1/models | jq -r '.data[].id' | sort   # Go（12-23 实测 41 ID）
-curl -s https://opencode.ai/zen/v1/models     | jq -r '.data[].id' | sort   # Zen（146 款 = 10 `-free` + big-pickle + 135 付费）
-curl -s https://api.commandcode.ai/provider/v1/models | jq -r '.data[].id' | sort   # CommandCode（12-23 实测 118；CLI 1.100.1 目录 115，分叉 3 款）
-curl -s https://openrouter.ai/api/v1/models   | jq -r '.data | sort_by(.created) | reverse | .[:15][] | [.created|todate, .id] | @tsv'   # 12-23 目录 488 款（:free 14 / :batch 94 / ~ 别名 30）
+curl -s https://opencode.ai/zen/v1/models     | jq -r '.data[].id' | sort   # Zen（145 款 = 10 `-free` + big-pickle + 135 付费）
+curl -s https://api.commandcode.ai/provider/v1/models | jq -r '.data[].id' | sort   # CommandCode（12-23 实测 118；CLI 1.100.3 目录 115，分叉 3 款）
+curl -s https://openrouter.ai/api/v1/models   | jq -r '.data | sort_by(.created) | reverse | .[:15][] | [.created|todate, .id] | @tsv'   # 12-23 目录 491 款（:free 14 / :batch 94 / ~ 别名 30）
 curl -s https://openrouter.ai/api/v1/models/{slug}/endpoints   # 逐渠道价；下架返回空数组 []
 ```
 
@@ -446,7 +444,7 @@ Claude Code 采用四层工作流：**Fable → Opus → Sonnet → Haiku**
 
 ## Command Code GOAT 套餐（竞品参考）
 
-> 竞品逐模型对比详见 [$10 / $20 档订阅横向对比](/model-intel/ai-subscription-tiers/)。
+> 竞品逐模型对比详见 [AI 订阅档位横向对比：$10 档三家 · $20 档四家](/model-intel/ai-subscription-tiers/)。
 
 ### 套餐与额度
 
@@ -456,7 +454,7 @@ Claude Code 采用四层工作流：**Fable → Opus → Sonnet → Haiku**
 | 每 5 小时限额 | **逐模型 20%**（$15 → $3；$200 → $40） | **Up to $20** |
 | 每周限额 | **逐模型 50%** | **Up to $50** |
 | 每月限额 | **文本 6 档 $15 / $20 / $30 / $60 / $100 / $200**（+ 8 款 $10 decision/embedding + 3 款免费） | **按模型分档 $10 ~ $100**（套餐级 Up to $100） |
-| 模型数 | **33 款文本 + 8 款 decision/embedding = 41 ID** | **GOAT 88 款**（All plans 121；**网关 API 118 / CLI 1.100.1 目录 115**；Deals 5 / Free 4） |
+| 模型数 | **33 款文本 + 8 款 decision/embedding = 41 ID** | **GOAT 88 款**（All plans 121；**网关 API 118 / CLI 1.100.3 目录 115**；Deals 5 / Free 4） |
 | 免费模型 | 无内置（不自动回落；Zen `-free` 10 款 + Big Pickle） | **4 款**：`glyph-cluster:free`（1,000 次/日）、`flint-v1.1:free`（1,000 次/日）、`beam-contributor:free`（1,000 次/日）、`crux-alpha:free`（至 2027-01-05 00:00 UTC） |
 | 套餐档位 | **Go $10**（Teams $20·成员 / Plus $40） | **Go $1 / GOAT $10 / Pro $20 / Provider $15 / Max 10× $100 / Max 20× $200 / Team Pro $40 / Enterprise $5,000+** |
 | 独占模型 | **无**（含 decision/embedding） | **Ergo 1.0 / Inkling 2 Small / GLM-5.3 FlashX / Qwen 3.8 Omni Flash / Qwen 3.8 Max Prime / Qwen 3.8 27B / DS V4 Flash Fast / V4.1 Flash Fast / Step 3.x Flash / Jev / Ling 3.1 / Muse Ember（付费）/ SubQ Savant 1.4（付费）** 等 |
@@ -493,4 +491,4 @@ Claude Code 采用四层工作流：**Fable → Opus → Sonnet → Haiku**
 
 ---
 
-> **附注**：Go 文本 6 档 **$15 / $20 / $30 / $60 / $100 / $200**，decision / embedding **$10**（Plus $40 / Teams $15）；**Plus 放大 2x / 3x / 4x，上限 4x**；**Teams = Go + $5**。数据更新至 **2026-12-23**；完整榜见 [OpenCode 模型调用量排名](/model-intel/opencode-model-usage-ranking/)；价格见 [OpenCode Go 定价与性价比测算](/model-intel/opencode-go-pricing-comparison/) 与 [国产大模型官方 API vs OpenRouter 价格对比](/model-intel/china-llm-api-vs-openrouter-pricing/)；行业动态见 [AI 大模型一周汇总](/model-intel/ai-weekly-roundup/)；竞品对比见 [$10 / $20 档订阅横向对比](/model-intel/ai-subscription-tiers/)。
+> **附注**：Go 文本 6 档 **$15 / $20 / $30 / $60 / $100 / $200**，decision / embedding **$10**（Plus $40 / Teams $15）；**Plus 放大 2x / 3x / 4x，上限 4x**；**Teams = Go + $5**。数据更新至 **2026-12-23**；完整榜见 [OpenCode 模型调用量排名（2026-12-29 快照）](/model-intel/opencode-model-usage-ranking/)；价格见 [OpenCode Go 定价、请求数与性价比测算](/model-intel/opencode-go-pricing-comparison/) 与 [国产大模型官方 API vs OpenRouter 各渠道价格对比](/model-intel/china-llm-api-vs-openrouter-pricing/)；行业动态见 [AI 大模型一周汇总：12-23 → 12-29](/model-intel/ai-weekly-roundup/)；竞品对比见 [AI 订阅档位横向对比：$10 档三家 · $20 档四家](/model-intel/ai-subscription-tiers/)。

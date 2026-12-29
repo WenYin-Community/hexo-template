@@ -1,25 +1,25 @@
 ---
-title: 国产大模型官方 API vs OpenRouter 价格对比（2026-12-23 实测）
-date: 2026-12-23
+title: 国产大模型官方 API vs OpenRouter 各渠道价格对比
+date: 2026-12-29
 ---
 
-六家厂商官方价与 OpenRouter 全渠道最低价对照。数据抓取日 **2026-12-23**。
+国产厂商官方价与 OpenRouter 全渠道实测价对照。
 
 [← 返回「模型情报」合集](/model-intel/)
 
 ---
 
-> 数据抓取日：**2026-12-23**。折算汇率：**1 USD = 6.7081 CNY**（中国外汇交易中心 **2026-12-22** 中间价；12-23 非交易日，取最近交易日。第三方 6.7124 / 6.7065）。
+> 数据抓取日：**2026-12-29**。折算汇率：**1 USD = 6.7002 CNY**（中国外汇交易中心 **2026-12-29** 中间价；12-23 非交易日，取最近交易日。第三方 6.7124 / 6.7065）。
 > 口径：官方价按**厂商官网人民币定价**（每百万 tokens）；OpenRouter 按 **endpoints API 实测美元价 × 折算汇率**。**`pricing` 是每 token 美元价，本文已 ×1e6 换算为每百万 token**；缓存字段为 `input_cache_read`。
 > ⚠️ **`pricing.discount` 必读**：`0.895` 表示 **−89.5%，且 `prompt`/`completion`/`input_cache_read` 已是折后实付价**；**原价 = 折后价 ÷ (1 − discount)**；**负值 = 溢价**。
 > ⚠️ **渠道价按量化精度分档**（`tag` 含 `fp4` / `fp8` / `int4` / `flex`），**不同精度不可直接当同一商品比价**。
-> ⚠️ **阿里 / 腾讯 / 美团 / StepFun 的官方人民币定价页在 2026-12-23 抓取时为 JS 渲染或需登录，未取得可核表**——只列 OpenRouter / 平台内部价，**不估算官方价**。
+> ⚠️ **阿里 / 腾讯 / 美团 / StepFun 的官方人民币定价页在 2026-12-29 抓取时为 JS 渲染或需登录，未取得可核表**——只列 OpenRouter / 平台内部价，**不估算官方价**。
 
 ---
 
 ## 一、官方 API 定价总览
 
-### DeepSeek（2026-12-23 实测）
+### DeepSeek（2026-12-29 实测）
 
 | 模型 | 输入（未命中） | 输入（命中） | 输出 | 上下文 / 输出 | 备注 |
 |---|---:|---:|---:|---|---|
@@ -29,7 +29,7 @@ date: 2026-12-23
 > 高峰时段 = **北京时间周一至周五（不含法定节假日）9:00–12:00、14:00–18:00**；其余与周末全天为**空闲价（半价）**。
 > Search / Fetch API 各 **¥5 / 1,000 次**；文件解析 / OCR **¥1.5 / 1,000 页**；TTS **¥3 / 万字符**（限时 5 折）；ASR **¥0.78 / 小时**（限时 ¥0.39）。
 
-### 智谱 GLM（2026-12-23 实测）
+### 智谱 GLM（2026-12-29 实测）
 
 | 模型 | 上下文 | 输入 | 输出 | 缓存命中 | 缓存存储 |
 |---|---:|---:|---:|---:|---|
@@ -40,7 +40,7 @@ date: 2026-12-23
 
 > **GLM-5.4 已开放 API**：官方价与 GLM-5.3 相同，但支持**图片 / 视频 / 文件 / 文本**多模态输入；Go 内部价同为 $1.4/$4.4/$0.26。
 
-### Kimi（2026-12-23 实测）
+### Kimi（2026-12-29 实测）
 
 | 模型 | 上下文 | 输入 | 输出 | 缓存命中 | 缓存写 5min / 1h |
 |---|---:|---:|---:|---:|---|
@@ -53,7 +53,7 @@ date: 2026-12-23
 
 > **K2 系列 2026-10-31 起停止新用户注册，计划 12 月底下线**；**Go 侧已移除 `kimi-k2.7-code`**，Zen / CommandCode 仍保留。
 
-### 小米 MiMo（2026-12-23 实测）
+### 小米 MiMo（2026-12-29 实测）
 
 | 模型 | 缓存命中 | 输入（未命中） | 输出 |
 |---|---:|---:|---:|
@@ -61,7 +61,7 @@ date: 2026-12-23
 | **MiMo-V2.6-Pro** | **¥0.025** | **¥3.00** | **¥6.00** |
 | **MiMo-V2.6-Pro-UltraSpeed** | **¥0.25** | **¥30.00** | **¥60.00** |
 
-### MiniMax（2026-12-23 实测）
+### MiniMax（2026-12-29 实测）
 
 | 模型 | 输入 | 输出 | 缓存读取 | 备注 |
 |---|---:|---:|---:|---|
@@ -70,7 +70,7 @@ date: 2026-12-23
 | **MiniMax-M3**（≤512K） | **¥2.10** | **¥8.40** | **¥0.42** | 永久五折 |
 | **MiniMax-M3**（>512K） | **¥4.20** | **¥16.80** | **¥0.84** | 永久五折 |
 
-### 腾讯 / 阿里 / 美团 / StepFun（2026-12-23 官方价未获取）
+### 腾讯 / 阿里 / 美团 / StepFun（2026-12-29 官方价未获取）
 
 | 模型 | 官方人民币价 | 可得的替代口径 |
 |---|---|---|
@@ -83,7 +83,7 @@ date: 2026-12-23
 
 ---
 
-## 二、OpenRouter 各渠道价格（美元 / 百万 tokens，2026-12-23 实测）
+## 二、OpenRouter 各渠道价格（美元 / 百万 tokens，2026-12-29 实测）
 
 | 模型 | 渠道数 | 最低输入 | 最低输出 | 最低缓存读 |
 | :--- | :--: | :--- | :--- | :--- |
@@ -117,7 +117,7 @@ date: 2026-12-23
 | **subquadratic/subq-savant-1.5** | 1 | **$0.05**（Subquadratic） | **$0.25**（Subquadratic） | **$0.005**（Subquadratic） |
 | **meta/muse-ember-1.1** | 2 | **$0.07**（Meta） | **$0.35**（Meta） | **$0.002**（Meta） |
 
-> **OpenRouter 目录（2026-12-23）**：**488 款** = **14 款 `:free`** + 94 款 `:batch` + 30 款 `~` 别名 + 其余标准端点。
+> **OpenRouter 目录（2026-12-29）**：**491 款** = **14 款 `:free`** + 93 款 `:batch` + 29 款 `~` 别名 + 其余标准端点。
 > **本期新收录**：`anthropic/claude-opus-5.6`、`claude-sonnet-5.6`（12-21）、`openai/gpt-6.2-cyber`（12-21）、`subquadratic/subq-savant-1.5`（12-21）、`google/gemini-helium`（12-18）、`meta/muse-glimmer-1.5`（12-18）、`mistralai/mistral-5-flash`、`mistral-5-nano`（12-17）、`deepseek/deepseek-v4.1-flash-1214`（12-14）、`prime-intellect/intellect-4`（12-19）。
 > **目录变动**：`tencent/hy3`、`tencent/hy4-preview` 仍无 endpoints；`qwen/qwen3.8-max` 标准 slug 下架（保留 0902 / prime）；`deepseek-v4.1-flash` 最新快照由 1017 迁移到 **1214**（66 渠道）。
 > ⚠️ **三项最低价可能来自不同渠道**；按单一渠道核算时须重新取该渠道三项价。
@@ -342,7 +342,7 @@ date: 2026-12-23
 6. **MiMo 价差最小**（输入 -15%~-18%），优先官方或平台内部价。
 7. **输入价最低为 `DeepSeek V4.1 Flash 1214`（¥0.134）**，其次 Qwen4-35B-A3B（¥0.134）、Tencent Hy4 flash（¥0.131）；**输出价最低为 Tencent Hy4 flash（¥0.481）**、GLM-5.3-Flash（¥0.839）。
 8. **Kimi K2 系列 12 月底下线**：K2.7 的渠道价将失去意义，迁移到 K3 / K3.1 Pro。
-9. **OpenRouter 目录 488 款**：新增 Claude Opus/Sonnet 5.6、GPT-6.2 Cyber、SubQ 1.5、Gemini Helium、Mistral 5 等；`tencent/hy3`、`tencent/hy4-preview` 仍无 endpoints；`qwen/qwen3.8-max` 标准 slug 下架。
+9. **OpenRouter 目录 491 款**：新增 Claude Opus/Sonnet 5.6、GPT-6.2 Cyber、SubQ 1.5、Gemini Helium、Mistral 5 等；`tencent/hy3`、`tencent/hy4-preview` 仍无 endpoints；`qwen/qwen3.8-max` 标准 slug 下架。
 
 ---
 
@@ -354,4 +354,17 @@ date: 2026-12-23
 - 小米 MiMo：`mimo.mi.com`
 - MiniMax：`platform.minimaxi.com/document/price`
 - OpenRouter：`openrouter.ai/api/v1/models` 与 `/models/{slug}/endpoints`
-- 平台内部价：`opencode.ai/inference/go/v1/models`、`api.commandcode.ai/provider/v1/models`、CLI `command-code@1.100.1`
+- 平台内部价：`opencode.ai/inference/go/v1/models`、`api.commandcode.ai/provider/v1/models`、CLI `command-code@1.100.3`
+
+
+## 2026-12-29 新增 OpenRouter 渠道实测
+
+> 折算汇率：**1 USD = 6.7002 CNY**（中国外汇交易中心 2026-12-29 中间价）。
+
+| 模型 Slug | 渠道 (Tag) | 输入 ($/¥) | 输出 ($/¥) | 缓存读取 ($/¥) | 折扣 |
+|---|---|---:|---:|---:|---:|
+| `moonshotai/kimi-k3.2-flash` | Moonshot AI (`moonshotai`) | $0.3000 (¥2.01) | $1.2000 (¥8.04) | $0.0060 (¥0.04) | 0 |
+| `tencent/hy4.1-flash` | Tencent (`tencent/fp8`) | $0.0350 (¥0.23) | $0.1405 (¥0.94) | $0.0015 (¥0.01) | 0.5 |
+| `tencent/hy4.1-flash` | DeepInfra (`deepinfra/fp4`) | $0.0560 (¥0.38) | $0.2248 (¥1.51) | $0.0024 (¥0.02) | 0.2 |
+| `tencent/hy4.1-flash` | SiliconFlow (`siliconflow/fp8`) | $0.0700 (¥0.47) | $0.2810 (¥1.88) | $0.0030 (¥0.02) | 0 |
+| `tencent/hy4.1-flash` | Chutes (`chutes/int4`) | $0.6000 (¥4.02) | $2.4000 (¥16.08) | $0.0600 (¥0.40) | 0 |

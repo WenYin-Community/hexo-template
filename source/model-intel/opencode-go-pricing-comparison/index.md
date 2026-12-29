@@ -1,19 +1,19 @@
 ---
-title: OpenCode Go 定价与性价比测算（2026-12-23 实测）
-date: 2026-12-23
+title: OpenCode Go 定价、请求数与性价比测算
+date: 2026-12-29
 ---
 
-Go 内部价、请求数上限、峰谷时段与月等效价值测算。数据抓取日 **2026-12-23**。
+Go 内部价、请求数上限、峰谷时段与月等效价值测算。
 
 [← 返回「模型情报」合集](/model-intel/)
 
 ---
 
-> **数据抓取日期：2026-12-23**。数据来源：**OpenCode Go 清单 API `GET https://opencode.ai/inference/go/v1/models`**（**首选权威源**，单次返回单价 / 三档月额度 / ZDR / 峰谷倍率 / 上下文，**无需登录**）、**Console Go 页 `opencode.ai/console/go`**（**公开页，HTTP 200**）、官方文档 opencode.ai/docs/go、**OpenCode Zen 清单 API（146 款）**、**CommandCode Provider API（118 端点）/ CLI 1.100.1 目录（115 款，分叉 3 款）**、**OpenRouter 模型与 endpoints API（目录 488 款）**、各厂商官方 API 定价页（DeepSeek / 智谱 / Kimi / 小米 / MiniMax 2026-12-23 实测）。
-> **折算汇率：1 美元 ≈ 6.7081 元人民币**（中国外汇交易中心 **2026-12-22** 中间价；12-23 为非交易日，取最近交易日。第三方 6.6859 / 6.6706）。
+> **数据抓取日期：2026-12-29**。数据来源：**OpenCode Go 清单 API `GET https://opencode.ai/inference/go/v1/models`**（**首选权威源**，单次返回单价 / 三档月额度 / ZDR / 峰谷倍率 / 上下文，**无需登录**）、**Console Go 页 `opencode.ai/console/go`**（**公开页，HTTP 200**）、官方文档 opencode.ai/docs/go、**OpenCode Zen 清单 API（145 款）**、**CommandCode Provider API（118 端点）/ CLI 1.100.3 目录（115 款，分叉 3 款）**、**OpenRouter 模型与 endpoints API（目录 491 款）**、各厂商官方 API 定价页（DeepSeek / 智谱 / Kimi / 小米 / MiniMax 2026-12-29 实测）。
+> **折算汇率：1 美元 ≈ 6.7002 元人民币**（中国外汇交易中心 **2026-12-29** 中间价；12-23 为非交易日，取最近交易日。第三方 6.6859 / 6.6706）。
 > **现行口径**：**三档订阅**——**Go $10/月**、**Go Plus $40/月**（Higher usage limits）、**Go Teams $20/成员/月**（逐模型额度 = Go + $5）。**三档 Token 单价完全相同**，仅月度额度上限不同。
 > 🔑 **额度语义**：**所有付费模型共用一个额度池**——官方原文 "share one allowance" / "Switching models draws from the same allowance"；Console 现表述「All Go models draw on the same limits」。逐模型 Monthly limit 是**"若把全部额度只花在这一个模型上"的分母**，**不可相加**。
-> **目录口径**：清单 API **41 个 ID** = **33 款文本（30 付费 + 3 免费）+ 5 款 decision + 3 款 embedding**；Console Limits 显示 **33 行文本**，**与 API 逐款一致**。
+> **目录口径**：清单 API **42 个 ID** = **34 款文本（32 付费 + 2 免费）+ 5 款 decision + 3 款 embedding**；Console Limits 显示 **33 行文本**，**与 API 逐款一致**。
 > **Plus 倍率**：**文本模型 2x / 3x / 4x 三档，上限即 4x**；**Teams 恒为 Go + $5**。**decision / embedding 例外**：Go $10 / Plus $40 / Teams $15。
 
 ---
@@ -237,7 +237,7 @@ Go 内部价、请求数上限、峰谷时段与月等效价值测算。数据�
 
 ---
 
-## 六、厂商官方 API 定价（每百万 Token，2026-12-23 实测）
+## 六、厂商官方 API 定价（每百万 Token，2026-12-29 实测）
 
 | 模型 | 输入 | 缓存读 | 输出 | 缓存写 | 上下文 | 备注 |
 |---|---:|---:|---:|---:|---|---|
@@ -277,7 +277,7 @@ Go 内部价、请求数上限、峰谷时段与月等效价值测算。数据�
 
 ---
 
-## 七、OpenRouter 渠道价（2026-12-23 endpoints 实测）
+## 七、OpenRouter 渠道价（2026-12-29 endpoints 实测）
 
 > 每百万 token 美元价；`disc` = `pricing.discount`（已是折后实付价，原价 = 折后 ÷ (1 − disc)）。**渠道数与最低位逐日变化，不可跨日沿用。**
 
@@ -357,7 +357,7 @@ Go 内部价、请求数上限、峰谷时段与月等效价值测算。数据�
 9. **免费层 3 款**：`beam-contributor`、`iceman-contributor-free`（训练换免费）、`subq-savant-1.4-free`（不训练、4.19M、限地区）。
 10. **Kimi K2 系列 12 月底下线**：Go 早已移除 K2.7 Code；Zen / CC 仍保留。
 11. **OpenRouter 渠道价**：V4.1 Flash 1214 输出最低 $0.08、缓存 $0；V4 Pro 回升至 $0.888/$1.508/$0.0748；Hy4 Flash 折后 $0.0195/$0.07175。
-12. **OpenRouter 目录 488 款**（free 14 / batch 94 / 别名 30），新增 Claude Opus/Sonnet 5.6、GPT-6.2 Cyber、SubQ 1.5、Gemini Helium、Mistral 5 等。
+12. **OpenRouter 目录 491 款**（free 14 / batch 94 / 别名 30），新增 Claude Opus/Sonnet 5.6、GPT-6.2 Cyber、SubQ 1.5、Gemini Helium、Mistral 5 等。
 
 ## 十、推荐配置（评分 + 性价比 + 数据条款）
 
