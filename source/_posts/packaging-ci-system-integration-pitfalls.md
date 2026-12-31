@@ -141,6 +141,21 @@ tags:
 **`pnpm audit` 被 `continue-on-error` 吞掉后。** 改成阻断的那一刻会暴露上百个漏洞，执行策略（升级依赖或豁免）要先定；再把门禁放回去。
 
 
+## 九、宿主交叉编译、Atom 标题与 CI 条件
+
+**在宿主机交叉编译 FreeBSD，别在 VM 里装工具链。** 加 `rustup target add x86_64-unknown-freebsd`，从 VM 只读拉一份精简 sysroot，再补 `/usr/local/share/pkgconfig`（`xproto.pc` 之类 pkg-config 文件不在 sysroot 根里）——GTK3/ayatana 的交叉探测就能一次过，产物 `scp` 进 VM 跑冒烟即可，VM 里不装编译工具链。
+
+**`--locked` 构建要同步所有 `Cargo.lock`。** 主 crate 与 `spikes` workspace 各有 lock，版本号只改一处 `--locked` 就拒；另外 `Cargo.lock` 里第三方 crate 也可能有同版本号，只能按 `name` 条目精确改。
+
+**GitHub Releases 的 Atom 里 `<title>` 是发布显示名，不是 tag。** 一个更新检查器把 `<title>`（`DeepSeek Harness 0.4.0-rc.2`）当 tag 解析，再用 `dsh-v` 前缀过滤，结果全部跳过、永远显示「已是最新」。要从 `<entry><link .../releases/tag/<tag>>` 取 tag（并 URL 解码）。**修完要重发包**——旧版本里的检查代码本身是坏的。
+
+**CI 条件句要分清「不许发残缺版」和「单平台取消不阻塞其余」。** `if: always()` 会在某平台失败时照发残缺 Release；改 `!failure() && !cancelled()` 后，macOS runner 排队 15 分钟被平台自动取消又会让整个 Publish 跳过（v4.2.5 就得靠 `reuse_run_id` 补发）。正解是把 `build-windows` / `build-macos` 拆开，publish 只要求核心平台成功，macOS 失败只出 warning。
+
+**严格 lint 与 PR lint 不是同一套。** `release.yml` 里 `--no-config --enable=...,unused,wastedassign` 全仓跑，本地项目配置查不出 `unused` 包装函数——发版前在本地跑一次同参数的全仓 strict lint。另外 `pr.yml` 的 `concurrency: cancel-in-progress` 会让新 push 取消旧 run，要等当前 commit 6/6 再推下一笔。
+
+**GitHub API 匿名请求会 403。** 探测 release/commit 用已登录的 `gh` CLI；`gh run view --log-failed` 在其它 job 未完成时不可靠，改用 `gh api repos/.../actions/jobs/<id>/logs` 并加 `--allow-escape-sequences` 剥 ANSI。
+
+
 ## 总结
 
 打包与分发的坑有两类：**CI 的"静默吞"**（产物丢失但 CI 绿色、re-run 不生效、未提交的改动没进包）与**发行版差异**（包名规则、LTO 默认值、工具链版本）。对策是：CI 里对关键产物加显式断言、本地容器先行复现、把"打包前的状态检查"（已提交、版本号一致）做成脚本。

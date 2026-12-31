@@ -136,6 +136,17 @@ pgrep -f '/usr/local/bin/dsmon' | xargs kill
 
 **Clippy 门禁要区分「历史存量」和「新引入」。** 把 `-D warnings` 直接设成合并门禁，撞上仓库基线几百条历史风格 lint（`too_many_arguments`/`needless_borrow`/`collapsible_if`）会让任何改动都卡死；校准为 `-D clippy::correctness`（保留正确性硬门禁）+ 放宽历史风格项，再靠专项 PR 逐步清零。
 
+## 十二、自绘矢量图标、字体度量与「静默丢依赖」
+
+**Unicode 符号按钮在缺字字体下就是方框。** 设置页用 `ui.small_button("✕")`、`" | "` 之类符号，Linux/精简 Windows 字体缺字直接渲染成豆腐块——用 `egui::Painter` 自绘矢量图标（`PathShape::line`、`Shape::convex_polygon`），只依赖仓库已用过的 API。**别在零编译环境里写没用过的 API**：egui 0.36 的 `rect_stroke` 多了一个 `StrokeKind` 参数，仓库没验证过就写，一推就红。
+
+**不同平台字体度量差 2px，断言就挂。** 卡片高度预算 `page + 24.0 = 292.0` 在 Windows 字体下正好 292.0 没有余量，Windows 单测直接失败——给 10px 余量。同理，`egui` 的「即时模式」下要按 `ui.available_width()` 动态算宽度，别用固定常量硬减。
+
+**PyInstaller 遇语法错误会静默丢掉整条依赖图。** 一处 4 空格缩进错让 `src/tray_app.py` 无法编译，PyInstaller 的 modulegraph 不中止，而是静默丢弃这个模块及它引出的 tkinter/cryptography/pystray，打出的 EXE 只有 13.7MiB（正常 21.5MiB），用户运行时 `ModuleNotFoundError`。修法：CI 里加 `ast.parse(feature_version=(3,10))` 的源码编译检查，打包后用 `pyi-archive_viewer` 校验关键模块是否在包里。
+
+**Pillow 12 的 `ImageDraw.line(width=...)` 只接受 int。** 写 `width=w * 1.4` 抛 `TypeError: 'float' object cannot be interpreted as an integer`，而异常被 tab 懒加载的 `_failed_tabs` 吞掉，表现成「某个设置页空白」。所有坐标/线宽/圆角统一 `int(round(...))`，`get_icon` 要 `try/except` 记日志返回 `None`，并补「全部图标 × 多个尺寸」的冒烟测试。
+
+
 ## 总结
 
 Rust 桌面工具开发的坑集中在"**边界条件**"：老旧系统、企业网络环境、高 DPI、跨平台窗口系统，以及多线程数据库访问，每一项都有隐藏的窄路径。策略是：把兼容性约束写进 CI 门禁、把平台差异封装成显式的探测与降级，而不是"出问题再补"。

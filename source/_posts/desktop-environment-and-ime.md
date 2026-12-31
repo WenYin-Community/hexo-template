@@ -288,3 +288,15 @@ adb logcat --pid=$(adb shell pidof -s org.kde.kdeconnect_tp)
 - **`kreadconfig6` 只读 `mimeapps.list`**：显示 zedg 已生效，与真实行为不符；`strings` 读 ksycoca 索引要用 `strings -el`（内部是 UTF-16）。
 
 > 主题、壁纸与皮肤相关的内容篇幅较长，已拆到：[Plasma 主题、壁纸与 Winamp 皮肤](/2023/06/27/plasma-theme-wallpaper-skins/)。
+
+
+## Flatpak 应用里 fcitx5 候选皮肤不显示
+
+**根因不是字体，是候选窗由谁画。** `GTK_IM_MODULE=fcitx` / `QT_IM_MODULE=fcitx` 在 Wayland 下让应用走**客户端侧候选面板**——由应用自己渲染，但 Flatpak 沙盒读不到宿主 `~/.local/share/fcitx5/themes` 和 `classicui.conf`，只能显示默认皮肤（fcitx5 issue #970/#432）。KDE 下的官方建议是**清空这两个变量**，走 KWin 原生 Wayland 输入法协议（`virtualkeyboard` 指向 `fcitx5-wayland-launcher`、`zwp_text_input_manager_v3`），候选窗由宿主 fcitx5 自己画。
+
+**但清空之后 XWayland 应用会挂，微信还依赖自己的清单。** 微信（Flatpak，`X11` 主程序）的清单自己声明了 `GTK_IM_MODULE=fcitx`，被全局空值 override 覆盖后直接没输入法；同时它连 `org.fcitx.Fcitx5` 的 DBus 也被拒。修复：全局 `unset-environment` 只保留给走原生协议的 Obsidian/Telegram，微信单独恢复 `fcitx` 并加 `org.fcitx.Fcitx5=talk`、`org.fcitx.Fcitx-0=talk`、`org.freedesktop.portal.Fcitx=talk`。
+
+**`/etc/environment` 不是唯一来源，imsettings 会覆盖它。** KDE Wayland 下 `imsettings` 强制 `none.conf`（`GTK_IM_MODULE=gtk-im-context-simple`、`XMODIFIERS=@im=none`），把 `/etc/environment` 的清空改回去。要么卸载 `imsettings`（连带 `im-chooser` 共 6 个包），要么在 Plasma 会话环境脚本里于 `xinput.sh` 之后覆盖。只用 `/etc/environment` 时记得写完要**注销重新登录**才生效（当前会话仍是旧值）；`/etc/environment` 里被注释掉的旧值不影响 PAM 解析（空值会被 pam_env 省略）。
+
+**验证要等到重启后。** 改完 `GTK/QT_IM_MODULE` 最容易只验证了「脚本跑通」，真正的回归在**重启后**：XWayland 应用能否输入、每个 Flatpak 应用的 `fcitx5-diagnose | grep program:` 是 `frontend:wayland`/`xim` 而不是 `dbus`。
+

@@ -329,6 +329,21 @@ CLI 提供 `backup` / `list-backups` / `restore` / `cancel-restore`，工具侧�
 **「用过哪些记忆」必须落库。** 只在内存里记 `MemoryUseManifest`，遗忘时就没法反查受影响的 turn 与摘要：写入 `memory_dependencies`（`dependency_type='used_in'`，不存正文），Forget 时统计 `AffectedCount`；同时在工具执行前做转发守卫——用 manifest 里私密条目的 6-rune 片段检测 `web_search`/`web_fetch`/跨会话 `message` 的参数，命中就拒绝，日志绝不输出记忆正文。
 
 
+## 二十、敏感度捕获、独立 RAG 与备份加密：把「预留字段」做成真功能
+
+一轮「文档功能缺失分析」把长期记忆里几个只写了一半的能力补齐了。共同点是：字段早就在配置里，但运行时压根没人读。
+
+**僵尸配置字段最危险。** `memory.sensitivity_capture` 在 `pkg/config`、默认配置、API 透传、前端 TS 类型里都有，但 `memstore.Config` 根本没有这个字段；`Store.Add` 对空值默认写 `normal`，命中敏感词也照存。修法是三态 `off/explicit_only/on`：`secret` 永远硬拒、`normal→sensitive` 单向升级（`Correct` 禁止降级）、非 Admin 的敏感写入强制 `pending_review`；**抽取 Worker 在把内容发给外部 LLM 之前先判敏感度**，命中 `secret` 或 `off+sensitive` 直接记回执跳过，绝不把原文外发。
+
+**两张预留表只有 DDL 不算接线。** `memory_actor_bindings` / `memory_processing_grants` 必须接进运行时门禁：`BindActor` 冲突要 fail-closed（不能静默把 actor 转到新 owner）、目标域 grant 不能回退到安装级 grant、`egress` 要直查 SQLite WAL 让授权实时生效、`ErrMemoryEgressDenied` 必须实现 `NonFallback` 让上层不能吞掉后换供应商重试。
+
+**独立 RAG 知识库要隔离干净。** 用单独的 `knowledge/rag.db`（FTS5 + trigram，近 3 字符以下走 LIKE 兜底并转义 `%/_/\`），向量检索按 `content_hash` 判断是否过期，MMR 同分排序要能复现；`rag.db*` 要加进整机备份的排除清单和「防误删」名单，`KnowledgeSearch` 只读工具在群聊/私聊做硬隔离。**注意 FTS5 不能靠外键级联删**（触发器会被绕过，留残影），用独立内容表 `kb_chunks_fts(chunk_id UNINDEXED, heading, text)`。
+
+**备份加密是流式分块 + 严格帧格式。** `.tar.gz.enc` 帧为 `Magic || headerLen || headerRaw || {frameLen || isFinal || ciphertext}`，Nonce 用 `baseNonce XOR chunkIndex`，AAD 绑 `headerRaw` + chunkIndex + isFinal；读取用 `ChunkSize+1` 前瞻防止整数倍多写空帧；解密先校验 KDF/内存/分块边界，每块先 `aead.Open` 再落盘，`isFinal` 后必须立刻 EOF，拒绝尾随/重排/截断。远端同步（WebDAV/S3）凡是 `sync_memory || sync_full` 都强制加密，`http://` 只允许私网且双开关，并用拨号阶段二次解析 IP 防 DNS rebinding。
+
+**Self-Evolution 的回滚要留证据。** 手动冷路径要补触发入口（`RunColdPathOnceWithReport` + 进程内锁 + `resourcelock` 跨进程锁）、技能应用要写 `meta.json`（前后 SHA-256、backupID）；回滚要 `Lstat` 逐级拒绝符号链接、`drifted && !force` 返回 409、回滚前再存一份 `pre-rollback` 备份。踩过的两个小坑：锁目录不能建在技能目录里（回滚删空目录会失败），只读根目录下加载缺失 profile 时不要先 `mkdir .locks`。
+
+
 ## 总结
 
 做 agent 的长期记忆，容易把注意力放在"怎么存"，但真正决定成败的是三件事：

@@ -96,6 +96,17 @@ WebSocket 单帧有大小限制，而任务输出可能很大。协议里要显�
 
 同理，手机远控缺 TPS 这类「实时速率」显示，通常是**遥测链路只给桌面端装配了 supervisor、远程可重放连接又被门禁挡掉**。补法是新增一条**只读、只带状态／chunk 长度／完成指标、不带正文**的信号（`generationRateSignal`），由 Host 直接下发，UI 在移动端只订阅这条信号，而不是把整套桌面遥测搬过去。
 
+## 八、本地 relay 的 Host / Origin 与角色分离
+
+**`Access-Control-Allow-Origin: *` 加不校验 Host，就是给 DNS rebinding 留门。** 桌面应用在 `127.0.0.1:47825` 起的本地 relay，HTTP 请求不检查 `Host`、WS 不校验 `Origin`、`OPTIONS` 返回通配 CORS、`readBody` 还先于鉴权无限累加 chunk——恶意网页可以读 `/api/v1/remote/token`、暴力配对，甚至打满内存。修法：强校验 `Host` 为本机 IPv4 字面量或 `localhost`+端口、带 `Origin` 的请求与 WS 必须同源、`POST /api/v1/remote/*` 强制 `Content-Type: application/json`、`readBody` 设 64KiB 上限且只在路由匹配后才读。
+
+**角色 token 不能互相冒充。** 手机配对码/手机 token 能当桌面 `device` 用还会踢掉桌面——`deviceSessionToken` 与 `terminalSessionTokens` 要严格分离，`pairCode` 只允许 `role === "terminal"`；比较用 `timingSafeEqual`；`refreshPairing()` 轮换码时不要清掉未过期的 `pairFailures` 封锁（否则可借刷新绕过限流）。
+
+**`close()` 在 Keep-Alive 下会挂死。** WS/HTTP 服务器关闭时要清定时器、`terminate()` 所有连接并 `server.closeAllConnections?.()`；启动要真正按需（本地模式不要顺手 `startNotifications()`），状态查询失败要清缓存的 promise 否则毒化后续调用。
+
+**手机走 `http://` 局域网地址没有 `crypto.subtle`。** 除了 `crypto.randomUUID` 之外，`crypto.subtle.digest` 同样不可用——附件校验要内置纯 JS SHA-256 降级，`navigator.clipboard` 也要可选链兜底。
+
+
 ## 总结
 
 给桌面应用做局域网远控，核心是三件事：
