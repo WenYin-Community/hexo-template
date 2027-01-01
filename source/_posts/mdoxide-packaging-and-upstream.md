@@ -174,6 +174,30 @@ v0.8.7 移植上游 PR #220：版本比较从「major.minor.patch」三段改成
 
 复核 0.9.1 时把验证边界也写进了报告：默认配置 `cargo test --locked --offline` 是 1685 通过 / 0 失败 / 6 忽略，但 `cargo fmt --check` 有 51 个文件差异、完整 Clippy 因离线缺 `poll-promise` 没跑成；审查发现的 17 项缺陷只做了静态代码路径核实，没有逐项 GUI 复现。**「测试通过」只覆盖测试覆盖到的路径**，把没跑的检查单独列出来，读者才知道哪些结论可以信。
 
+## 十七、v0.9.7 到 v0.9.9：公式、Clippy 清零与一次止损热修
+
+v0.9.7 的起点是一个「公式不显示」的反馈。查下来有点反直觉：解析层没问题——`math_dollars` 已经开启，`NodeValue::Math` 也映射成了 `MarkdownNodeType::Math`，问题是 `blocks.rs` 里三处内联节点判定漏了这个类型，含公式的段落和列表项走了「纯文本块」分支，把 `$...$` 源码原封不动画了出来。修法是新增 `math_block.rs` 走「公式图片显示 + 点击进 TextEdit 编辑源码」，`math_render.rs` 用 ratex 的 `DisplayList.height/depth` 算基线，`RenderedMath` 带 `png / width / height / baseline_from_top`。V 模式行距顺手从 1.6 调到 1.8，拆出独立的 `RENDERED_LINE_HEIGHT_FACTOR`，Raw 模式保持 1.6——只改一个常量会让段落、列表、表格的 LayoutJob 各行其是。
+
+v0.9.8 之前做了四条整改，几条经验值得记：
+
+- **Clippy `-D warnings` 要先清基线**：从 CI 日志提出来是 388 条输出、368 个去重位置、101 个文件。清完首轮推送 CI 仍漏 7 条（`collapsible_if`、`redundant_closure`、`unnecessary_min_or_max` 和 4 条 `to_string_in_format_args`），补一个提交才归零。`cargo check` 里的 future-incompat 预告不属于 Clippy，别混在一起算。
+- **整文件 `#![allow]` 分两类处理**：`#![allow(clippy::…)]` 可以删，删完修 42 条，大函数按项目习惯加定向 `#[allow]`；`#![allow(dead_code)]` 全删会一次暴露 190 条，只能回滚，保留约 15 个文件并记成遗留。
+- **LSP 按方案 B 彻底移除**：`src/lsp/`、`lsp` feature、设置 UI 与 `lsp_enabled` / `lsp_server_overrides` 全删，`DiagnosticEntry` / `DiagnosticSeverity` 迁到 `src/editor/diagnostics.rs`，终端按用户决定保持默认编译。
+- **打包声明与 runner 对齐**：`.deb` 显式加 `libxkbcommon-x11-0`（`$auto` 不会推导出来），aarch64 从 `ubuntu-24.04-arm` 改回 `ubuntu-22.04-arm`，和 x86 基线保持一致。
+- **标题与表格单元格公式分两阶段**：阶段 A 给 `render_inline_content` 抽了带颜色覆盖的版本，`render_heading` 对有 Math 的标题走 AST 内联渲染；阶段 B 用 `CellSpan` / `parse_cell_spans` 让列宽测量、行高测量、绘制、点击定位共用一份解析结果。
+
+v0.9.8 上线后收到一份缺陷报告，11 项里 9 项对得上，2 项有偏差。DEF-08 说「未调用清理函数」，实际 `open_initial_paths` 已经有单空标签清理，只是只覆盖 `tab_count() == 1` 的场景；DEF-10 说 5 个文件乱码，核下来是 4 个文件约 2500 处，还多出 `navigation.rs`。报告里引用的 `mdoxide-v0.9.8-hotfix.patch` 和 `evidence/` 目录也不存在。**核实报告这一步不能省，数字和文件清单都可能错。**
+
+DEF-01 的崩溃链是真的：`block_source_slice` 直接 `&content[start..end.min(len)]`，既不查 char boundary 也不查 `start > end`；而 `render_node` 里的失焦提交可能已经改写了 `self.content`，旧偏移切新字符串，中文输入后必炸。`panic = "abort"` 还让 `catch_unwind` 的兜底全部失效，所以这一条按 P0 处理。v0.9.9 的止损做法：
+
+- 切片前校验边界，越界返回空；帧前对 `self.content` 做快照（每帧 clone 只是热修，中期要改延迟提交队列，`render_node` 只入队、`show_viewport` 结束后统一提交并递增 `source_epoch`）；
+- 删 `Cargo.toml` 的 `panic = "abort"`，全局 panic hook 留到 v0.9.10；
+- 删掉 `Key::C` 分支——egui-winit 0.34.3 在 `Event::Copy` 之后直接 return，这条分支永远不可达；
+- 反斜杠转义进 `inline_parser.rs` 主循环，`find_closing_delimiter` 跳过前面有奇数个反斜杠的候选；
+- 跨块选区与行内标记折叠用编译期常量 `CROSS_BLOCK_SELECTION_ENABLED = false` 和移除 layouter 接入先关掉，等 v0.10 用 Galley 几何 + comrak AST 重做。
+
+发布时 CI 的 `cargo audit` 报出一条与本次改动无关的新公告 `RUSTSEC-2026-0752`（zbus 5.19.2 死锁，修复版 5.19.3）。上游公告会卡住发布，把依赖升级随批次一起推即可。v0.9.9 最终 1806 项测试通过，7 个资产。
+
 ## 总结
 
 这一段的主线是「从能用到耐用」：打包链路要能稳定出包、桌面集成要能站在系统那一侧、跟上游同步要按行为重写而不是 merge。

@@ -300,3 +300,13 @@ adb logcat --pid=$(adb shell pidof -s org.kde.kdeconnect_tp)
 
 **验证要等到重启后。** 改完 `GTK/QT_IM_MODULE` 最容易只验证了「脚本跑通」，真正的回归在**重启后**：XWayland 应用能否输入、每个 Flatpak 应用的 `fcitx5-diagnose | grep program:` 是 `frontend:wayland`/`xim` 而不是 `dbus`。
 
+## fontconfig 里给 CJK 加一条回退规则
+
+`LANG=en_US.UTF-8 fc-match -s "sans-serif" | grep -i CJK` 打出 KR/JP 字体，看着像字体坏了。其实 `-s` 只是候选排序，同一条命令本机直接跑第一行就是 `Noto Sans CJK SC`，中文 locale 下实际用的也是 SC。接着用户要「Noto Sans CJK SC 优先」，改法是给 `~/.config/fontconfig/fonts.conf` 加规则，但有三条约束容易忽略：
+
+- **别破坏已有规则**：文件里原本有一条 `zh-cn → Noto Sans SC` 的强规则，是给 MDOxide 用的——`Noto Sans CJK SC` 是 `.ttc` 集合，某些忽略 face index 的字体库会只加载 face 0。
+- **强规则 prepend 会盖过 `zh_CN`**：第一版直接 `prepend`，`zh_CN` 环境也被改成了 `Noto Sans CJK SC`，等于把 MDOxide 的兼容规则废了；弱绑定（`binding="weak"`）又不会改变 `fc-match -s` 的排序，等于没改。
+- **最终写法**：限定 `<test name="lang" compare="not_contains">` 排除 `zh`/`ja`/`ko`，对 `sans-serif` 与 `system-ui` 两个 family 用 `mode="append"` 追加 `Noto Sans CJK SC`。这样英文界面拉丁字仍用 Noto Sans，CJK 回退时落到 SC，中韩日环境保持原规则。
+
+另外两个小点：`<test>` 里放多个 family 会报 warning，要拆成两条匹配；改完用真实 `LANG` 环境变量验证，别只在默认环境跑一遍。
+

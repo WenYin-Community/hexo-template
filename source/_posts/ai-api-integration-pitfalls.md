@@ -254,6 +254,18 @@ CodeArts 的额度同理：本机 `SDK-HMAC-SHA256` 签名直连 `/snap-manager/
 
 **同一个 Key 在一个站 401 不代表失效。** Agnes 的 `api.agnes-ai.cn` 一直返回 401，换 `apihub.agnes-ai.cn` 同 Key 立刻可用（`size` 支持 1K–4K，`extra_body.response_format` 可切 url/b64_json）。测试 Key 用完别写进配置或日志。
 
+## 二十一、HTTP 200 里的业务错误：压缩超限与错误码归类
+
+用户报 `Compact failed provider=codearts provider_code=ModelArts.81001 ... Failed to process successful response`。日志里 HTTP 层是成功的，问题出在 body：上游返回的是 **HTTP 200 + SSE 业务错误**，`error_code: ModelArts.81001`，`error_msg` 是 `Prompt length exceeds: 1055978 must less than maximum input length 1044480`。代理之前把 200 当成功透传，客户端拿着一个它解析不了的响应报错。
+
+这条链路有两层要拆开看：`ModelArts.81001` 是上游的业务错误码，`Prompt length exceeds` 才是原因——请求 prompt 1,055,978 tokens，超过了模型 `deepseek-v4.1-flash-1017` 的实际上限 1,044,480（目录里写的是 1,048,576，差 4,096）。代理需要检查 body 里的 `error_code`，而不是只看 HTTP 状态。
+
+**错误码要按客户端能识别的类别归一。** 第一版把超限映射成自定义的 `codearts_context_limit`，结果客户端不会触发「缩小压缩提示词后重试」——它的重试逻辑只认 `prompt_too_long` / `context_length_exceeded` 这两个码。改成 `ModelArts.81001` 的超限消息映射为 HTTP 400、`code: prompt_too_long`，消息里带上实际长度、上限和模型上下文。同一类上游错误还要区分语义：`ModelArts.81011` 的 `content filtered` 是内容审核拒绝，归成 `400 codearts_content_filtered`，不重试不切账号；`81001` 超限才是可重试的 `prompt_too_long`。
+
+**流式和非流式是两条路径，都要转。** 流式响应要把业务错误发成独立的 OpenAI `error` SSE 事件；非流式（压缩请求走的是这条）收到 SSE 时转换成标准 Chat Completions JSON，解析不了就返回 `502 codearts_invalid_response`。只改其中一条，另一条还是会让人看到「成功响应解析失败」。
+
+**目录里的上下文长度不等于实际上限。** `deepseek-v4.1-flash-1017` 目录值 1,048,576，真实提示上限 1,044,480；超限判断以报错里给的数字为准，别拿目录值硬算。
+
 
 ## 总结
 
